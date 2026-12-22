@@ -1,15 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Empezar de cero</title>
-    <link rel="stylesheet" href="css/estilos.css">
+  <meta charset="UTF-8">
+  <title>Mi Juego</title>
+  <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
-    <div id="hud">Puntos: <span id="puntos"></span></div>
+
+  <div id="juego">
     <canvas id="lienzo" width="800" height="450"></canvas>
-    <script type="module" src="jsmain.js"></script>
-    <h1>Te amo dayana</h1>
+
+    <div id="pantalla-inicio">
+      <h1>Mi Juego</h1>
+      <button id="btn-iniciar">Iniciar juego</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

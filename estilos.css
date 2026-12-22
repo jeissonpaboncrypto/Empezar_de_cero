@@ -1,0 +1,58 @@
+body {
+  margin: 0;
+  background: #222;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+#juego {
+  position: relative;      /* referencia para la pantalla de inicio */
+  width: 800px;
+  max-width: 100%;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  background: #87ceeb;
+}
+
+#pantalla-inicio {
+  position: absolute;
+  inset: 0;                /* cubre todo el canvas */
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center; /* centra el botón */
+  gap: 20px;
+  color: white;
+  font-family: sans-serif;
+}
+#pantalla-inicio h1 {
+  position: absolute;        /* sale del flujo, ya no empuja al botón */
+  top: 15%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  margin: 0;
+}
+
+#pantalla-inicio.oculta {
+  display: none;
+}
+
+#btn-iniciar {
+  padding: 15px 40px;
+  font-size: 24px;
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  background: #ffd700;
+}
+
+#btn-iniciar:hover {
+  background: #ffea70;
+}
