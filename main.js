@@ -18,6 +18,7 @@ function bucle(t) {
 }
 
 btnIniciar.addEventListener('click', () => {
+  btnIniciar.blur();
   pantallaInicio.classList.add('oculta');   // esconde el menú
   ultimo = performance.now();               // evita un salto de tiempo al empezar
   requestAnimationFrame(bucle);             // arranca el escenario
