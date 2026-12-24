@@ -9,25 +9,26 @@
 </head>
 <body> <!-- Todo lo que se ve en pantalla -->
 
-  <div id="juego"> <!-- Caja que envuelve el canvas y el menú, para poner uno encima del otro -->
+  <div id="juego"> <!-- Caja que envuelve el canvas, el menú y los controles -->
     <canvas id="lienzo" width="800" height="450" class="oculto"></canvas> <!-- Superficie de dibujo del juego: 800 de ancho por 450 de alto -->
 
     <div id="pantalla-inicio"> <!-- Menú que tapa el canvas al principio -->
-      <div id="controles" class="oculto-controles">
-  <div id="dpad">
-    <button data-tecla="arriba">▲</button>
-    <button data-tecla="izquierda">◀</button>
-    <button data-tecla="derecha">▶</button>
-    <button data-tecla="abajo">▼</button>
-  </div>
-  <div id="acciones">
-    <button data-tecla="accion">A</button>
-    <button data-tecla="salir">✕</button>
-  </div>
-</div>
       <h1>Una nueva aventura</h1> <!-- Título del juego -->
       <button id="btn-iniciar">Iniciar juego</button> <!-- Botón que arranca el juego -->
     </div> <!-- Fin del menú -->
+
+    <div id="controles" class="oculto-controles"> <!-- Controles táctiles (solo se ven en celular) -->
+      <div id="dpad"> <!-- Flechas de movimiento -->
+        <button data-tecla="arriba">▲</button>
+        <button data-tecla="izquierda">◀</button>
+        <button data-tecla="derecha">▶</button>
+        <button data-tecla="abajo">▼</button>
+      </div>
+      <div id="acciones"> <!-- Botones de acción -->
+        <button data-tecla="accion">A</button>
+        <button data-tecla="salir">✕</button>
+      </div>
+    </div> <!-- Fin de los controles -->
   </div> <!-- Fin de la caja del juego -->
 
   <script type="module" src="js/main.js"></script> <!-- Carga el JS principal como módulo (permite usar import/export) -->
