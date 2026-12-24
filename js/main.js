@@ -1,37 +1,29 @@
-import { estado, actualizar } from './juego.js'; // Trae los datos y la lógica desde juego.js ('./' = misma carpeta)
-import { dibujar } from './render.js';    // Trae la función que dibuja desde render.js
-import { teclas } from './input.js';      // Trae el registro de teclas (esto además activa los eventos del teclado)
+import { estado, actualizar } from './juego.js';   // Datos y lógica del juego
+import { dibujar } from './render.js';             // Función que dibuja todo
+import { teclas } from './input.js';               // Teclado y botones táctiles (importarlo activa los eventos)
 
-const pantallaInicio = document.getElementById('pantalla-inicio'); // Guarda el menú de inicio para poder ocultarlo
-const btnIniciar = document.getElementById('btn-iniciar');         // Guarda el botón de iniciar
+const pantallaInicio = document.getElementById('pantalla-inicio'); // Menú con el botón de iniciar
+const btnIniciar = document.getElementById('btn-iniciar');         // Botón "Iniciar juego"
+const canvas = document.getElementById('lienzo');                  // Canvas del juego
+const controles = document.getElementById('controles');            // Botones táctiles (D-pad y acciones)
 
-let ultimo = 0;                           // Guarda el momento del frame anterior (para calcular dt)
+let ultimo = 0;                                    // Momento del frame anterior, para calcular dt
 
-function bucle(t) {                       // El bucle del juego; t = tiempo actual en milisegundos
-  const dt = (t - ultimo) / 1000;         // Tiempo transcurrido desde el último frame, convertido a segundos
-  ultimo = t;                             // Guarda este momento para el siguiente frame
+function bucle(t) {                                // Se repite en cada frame; t = tiempo en milisegundos
+  const dt = (t - ultimo) / 1000;                  // Segundos transcurridos desde el último frame
+  ultimo = t;                                      // Guarda este momento para el siguiente frame
 
-  actualizar(dt, teclas);                 // Mueve las cosas según las teclas pulsadas
-  dibujar(estado);                        // Dibuja todo en su nueva posición
+  actualizar(dt, teclas);                          // Lógica: mueve al personaje, revisa paredes, portales, minijuegos
+  dibujar(estado);                                 // Visual: dibuja el mapa o el minijuego según el modo
 
-  requestAnimationFrame(bucle);           // Pide al navegador repetir el bucle en el siguiente frame
-}                                         // Fin del bucle
+  requestAnimationFrame(bucle);                    // Pide al navegador repetir el bucle
+}
 
-btnIniciar.addEventListener('click', () => { // Cuando se hace clic en el botón de iniciar...
-  btnIniciar.blur();                      // Le quita el foco al botón para que las flechas lleguen al juego
-  pantallaInicio.classList.add('oculta'); // Añade la clase "oculta": el CSS esconde el menú
-  ultimo = performance.now();             // Reinicia el reloj para evitar un salto de tiempo al empezar
-  requestAnimationFrame(bucle);           // Arranca el bucle del juego
-});                                       // Fin del evento click
-
-const canvas = document.getElementById('lienzo');   // Guarda el canvas para poder mostrarlo
-
-btnIniciar.addEventListener('click', () => {
-  btnIniciar.blur();                      // Quita el foco del botón
-  pantallaInicio.classList.add('oculta'); // Esconde el menú (el botón)
-  canvas.classList.remove('oculto');      // Muestra el canvas
-  ultimo = performance.now();             // Reinicia el reloj
-  requestAnimationFrame(bucle);           // Arranca el juego
+btnIniciar.addEventListener('click', () => {       // Al pulsar "Iniciar juego"...
+  btnIniciar.blur();                               // Quita el foco del botón para que las flechas lleguen al juego
+  pantallaInicio.classList.add('oculta');          // Esconde el menú
+  canvas.classList.remove('oculto');               // Muestra el canvas
+  controles.classList.remove('oculto-controles');  // Muestra los controles táctiles (solo se ven en celular)
+  ultimo = performance.now();                      // Reinicia el reloj para evitar un salto de tiempo
+  requestAnimationFrame(bucle);                    // Arranca el bucle del juego
 });
-
-                       // Dibuja el cuadro una vez, para que se vea de fondo detrás del menú

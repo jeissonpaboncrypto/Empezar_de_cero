@@ -85,3 +85,44 @@ canvas.oculto {
   transform: translateY(5px);             /* Baja 5px, como si se hundiera */
   box-shadow: 0 1px 0 #a02a06, 0 4px 10px rgba(0, 0, 0, 0.5); /* La sombra 3D se achica */
 }
+
+#controles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;            /* El contenedor no bloquea toques; solo los botones */
+  display: none;                   /* Oculto en computador */
+}
+
+/* Solo se muestran en pantallas táctiles */
+@media (pointer: coarse) {
+  #controles { display: block; }
+}
+
+#controles.oculto-controles { visibility: hidden; }  /* Oculto hasta pulsar "Iniciar juego" */
+
+#controles button {
+  pointer-events: auto;            /* Los botones sí reciben toques */
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 22px;
+  touch-action: none;              /* Evita zoom/scroll al tocar */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#controles button:active { background: rgba(255, 255, 255, 0.4); }
+
+/* Posición del D-pad (abajo a la izquierda) */
+#dpad button[data-tecla="arriba"]    { left: 66px; bottom: 126px; }
+#dpad button[data-tecla="izquierda"] { left: 10px; bottom: 70px; }
+#dpad button[data-tecla="derecha"]   { left: 122px; bottom: 70px; }
+#dpad button[data-tecla="abajo"]     { left: 66px; bottom: 14px; }
+
+/* Botones de acción (abajo a la derecha) */
+#acciones button[data-tecla="accion"] { right: 14px; bottom: 70px; }
+#acciones button[data-tecla="salir"]  { right: 80px; bottom: 14px; }

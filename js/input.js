@@ -16,4 +16,17 @@ addEventListener('keyup', e => {          // Se ejecuta cada vez que SUELTAS una
   if (e.code === 'ArrowDown')  teclas.abajo = false;     // Soltaste abajo: se desactiva
     if (e.code === 'Escape') teclas.salir = false;
   if (e.code === 'Space')  teclas.accion = false;
-});                                       // Fin del bloque keyup
+});               // Fin del bloque keyup
+
+// ----- Controles táctiles -----
+document.querySelectorAll('#controles button').forEach(boton => {
+  const tecla = boton.dataset.tecla;               // Lee data-tecla ("arriba", "accion"...)
+
+  const pulsar = e => { e.preventDefault(); teclas[tecla] = true; };
+  const soltar = e => { e.preventDefault(); teclas[tecla] = false; };
+
+  boton.addEventListener('pointerdown', pulsar);   // Al tocar: tecla activa
+  boton.addEventListener('pointerup', soltar);     // Al soltar: tecla inactiva
+  boton.addEventListener('pointercancel', soltar); // Si el toque se interrumpe
+  boton.addEventListener('pointerleave', soltar);  // Si el dedo se desliza fuera del botón
+});
