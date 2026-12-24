@@ -1,22 +1,23 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <title>Mi Juego</title>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilos.css">
+<!DOCTYPE html> <!-- Indica al navegador que es un documento HTML5 -->
+<html lang="es"> <!-- Inicio de la página; el idioma es español -->
+<head> <!-- Información de la página que no se ve en pantalla -->
+  <meta charset="UTF-8"> <!-- Permite tildes y ñ sin que salgan símbolos raros -->
+  <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- Hace que se vea bien en celulares -->
+  <title>Empezar de cero</title> <!-- Texto que aparece en la pestaña del navegador -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"> <!-- Carga la fuente pixelada desde Google Fonts -->
+  <link rel="stylesheet" href="css/estilos.css"> <!-- Conecta el archivo de estilos (colores, tamaños, posiciones) -->
 </head>
-<body>
+<body> <!-- Todo lo que se ve en pantalla -->
 
-  <div id="juego">
-    <canvas id="lienzo" width="800" height="750"></canvas>
+  <div id="juego"> <!-- Caja que envuelve el canvas y el menú, para poner uno encima del otro -->
+    <canvas id="lienzo" width="800" height="450" class="oculto"></canvas> <!-- Superficie de dibujo del juego: 800 de ancho por 450 de alto -->
 
-    <div id="pantalla-inicio">
-      <h1>Mi Juego</h1>
-      <button id="btn-iniciar">Iniciar juego</button>
-    </div>
-  </div>
+    <div id="pantalla-inicio"> <!-- Menú que tapa el canvas al principio -->
+      <h1>Una nueva aventura</h1> <!-- Título del juego -->
+      <button id="btn-iniciar">Iniciar juego</button> <!-- Botón que arranca el juego -->
+    </div> <!-- Fin del menú -->
+  </div> <!-- Fin de la caja del juego -->
 
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js"></script> <!-- Carga el JS principal como módulo (permite usar import/export) -->
 </body>
 </html>

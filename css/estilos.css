@@ -1,85 +1,87 @@
 /* ---------- Página ---------- */
 body {
-  margin: 0;
-  min-height: 100vh;
-  background: #111;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-family: 'Press Start 2P', sans-serif;
+  margin: 0;                              /* Quita el margen blanco por defecto del navegador */
+  min-height: 100vh;                      /* La página ocupa como mínimo todo el alto de la ventana */
+  background: url(fondo-iniciar.jpg);                       /* Color de la zona de afuera (casi negro) */
+  display: flex;                          /* Activa flexbox para centrar el contenido */
+  justify-content: center;                /* Centra el juego horizontalmente */
+  align-items: center;                    /* Centra el juego verticalmente */
+  font-family: 'Press Start 2P', sans-serif; /* Fuente pixelada; si falla, usa una normal */
 }
 
 /* ---------- Contenedor del juego ---------- */
 #juego {
-  position: relative;
-  width: 800px;
-  max-width: 100%;
-  aspect-ratio: 800 / 450;     /* mantiene la proporción del canvas */
-  overflow: hidden;
-  border: 4px solid #fff;
-  border-radius: 12px;
-  box-shadow: 0 0 40px rgba(255, 122, 24, 0.4);
+  position: relative;                     /* Referencia para colocar el menú encima */
+  width: 1500px;                           /* Ancho del área del juego */
+  max-width: 100%;                        /* No se pasa del ancho de la pantalla */
+  aspect-ratio: 800 / 450;                /* Mantiene la proporción 16:9 */
+  overflow: hidden;                       /* Recorta lo que se salga */
+  border: 40px #4406a0;                  /* Marco blanco de 4 píxeles */
+   border-radius: 12px;                    /* Esquinas redondeadas */
+  
 }
+
 
 canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: #87ceeb;
+  display: block;                         /* Evita un pequeño espacio en blanco debajo del canvas */
+  width: 100%;                            /* El canvas llena todo el ancho del recuadro */
+  height: 100%;                           /* El canvas llena todo el alto del recuadro */
+  background: url(fondo-mapa.jpg);                    /* Color de fondo del escenario (celeste) */
 }
 
-/* ---------- Pantalla de inicio (fondo personalizado) ---------- */
-#pantalla-inicio {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;         /* centro vertical */
-  justify-content: center;     /* centro horizontal */
+canvas.oculto {
+  visibility: hidden;                     /* El canvas existe pero no se ve; así #juego mantiene su tamaño y el botón sigue centrado */
+}
 
-  /* Degradado + patrón de cuadrícula. Para usar una imagen, ver nota abajo */
-  background:
-    linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px) 0 0 / 40px 40px,
-    linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px) 0 0 / 40px 40px,
-    linear-gradient(135deg, #1a1a2e, #16213e 50%, #0f3460);
+/* ---------- Pantalla de inicio ---------- */
+#pantalla-inicio {
+  position: absolute;                     /* Se coloca encima del canvas, fuera del flujo normal */
+  inset: 0;                               /* Pegada a los 4 bordes: cubre todo el canvas */
+  display: flex;                          /* Flexbox para centrar el botón */
+  align-items: center;                    /* Centro vertical */
+  justify-content: center;                /* Centro horizontal */
+
+  background:none                  /* Fondo con varias capas (la de arriba se dibuja encima) */
+     /* Imagen de fondo: '../' sube de css/ a la carpeta principal */
 }
 
 #pantalla-inicio.oculta {
-  display: none;
+  display: none;                          /* Cuando el menú tiene la clase "oculta", desaparece */
 }
 
-/* ---------- Título (fuera del flujo para no mover el botón) ---------- */
+/* ---------- Título ---------- */
 #pantalla-inicio h1 {
-  position: absolute;
-  top: 15%;
-  left: 0;
-  right: 0;
-  margin: 0;
-  text-align: center;
-  font-size: clamp(20px, 5vw, 40px);
-  color: #ffd700;
-  text-shadow: 4px 4px 0 #a02a06;
+  position: absolute;                     /* Sale del flujo para no mover al botón del centro */
+  top: 15%;                               /* Lo coloca al 15% desde arriba */
+  left: 0;                                /* Pegado al borde izquierdo */
+  right: 0;                               /* Pegado al borde derecho (ocupa todo el ancho) */
+  margin: 0;                              /* Quita el margen por defecto del h1 */
+  text-align: center;                     /* Centra el texto dentro de ese ancho */
+  font-size: clamp(20px, 5vw, 40px);      /* Tamaño adaptable: mínimo 20px, máximo 40px */
+  color: #ffd000;                         /* Color de las letras (verde) */
+  text-shadow: 4px 4px 0 #4e06a0;         /* Sombra del texto: 4px derecha, 4px abajo, color morado */
 }
 
 /* ---------- Botón ---------- */
 #btn-iniciar {
-  font-family: inherit;
-  font-size: clamp(12px, 2.5vw, 20px);
-  padding: 18px 40px;
-  color: #fff;
-  background: linear-gradient(#ff7a18, #e5390b);
-  border: 3px solid #fff;
-  border-radius: 50px;
-  box-shadow: 0 6px 0 #a02a06, 0 10px 20px rgba(0, 0, 0, 0.5);
-  cursor: pointer;
-  transition: transform 0.1s, box-shadow 0.1s, filter 0.1s;
+  font-family: inherit;                   /* Usa la misma fuente pixelada de la página */
+  font-size: clamp(12px, 2.5vw, 20px);    /* Tamaño de letra adaptable */
+  padding: 18px 40px;                     /* Espacio interno: 18px arriba/abajo, 40px a los lados */
+  color: #c2ff0a;                         /* Color del texto del botón */
+  background: linear-gradient(#240148, #0a7fd1); /* Relleno degradado de arriba hacia abajo */
+  border: 3px solid #00bfff;              /* Borde de 3px, color celeste */
+  border-radius: 50px;                    /* Bordes muy redondeados (forma de píldora) */
+  box-shadow: 0 6px 0 #06a027, 0 10px 20px rgba(0, 0, 0, 0.5); /* Sombras: la primera da el efecto 3D, la segunda es suave */
+  cursor: pointer;                        /* El cursor se vuelve una manita al pasar encima */
+  transition: transform 0.1s, box-shadow 0.1s, filter 0.1s; /* Los cambios ocurren suavemente en 0.1 segundos */
 }
 
-#btn-iniciar:hover {
-  transform: scale(1.08);
-  filter: brightness(1.15);
+#btn-iniciar:hover {                      /* Cuando el mouse está encima del botón */
+  transform: scale(1.08);                 /* Se agranda un 8% */
+  filter: brightness(1.15);               /* Se ilumina un 15% */
 }
 
-#btn-iniciar:active {
-  transform: translateY(5px);
-  box-shadow: 0 1px 0 #a02a06, 0 4px 10px rgba(0, 0, 0, 0.5);
+#btn-iniciar:active {                     /* Mientras se mantiene presionado */
+  transform: translateY(5px);             /* Baja 5px, como si se hundiera */
+  box-shadow: 0 1px 0 #a02a06, 0 4px 10px rgba(0, 0, 0, 0.5); /* La sombra 3D se achica */
 }

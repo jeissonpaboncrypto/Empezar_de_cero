@@ -1,15 +1,19 @@
-export const teclas = {};
+export const teclas = {};                 // Objeto vacío que guardará qué teclas están pulsadas; export permite usarlo en otros archivos
 
-addEventListener('keydown', e => {
-  if (e.code === 'ArrowLeft')  teclas.izquierda = true;
-  if (e.code === 'ArrowRight') teclas.derecha = true;
-  if (e.code === 'ArrowUp')    teclas.arriba = true;
-  if (e.code === 'ArrowDown')  teclas.abajo = true;
-});
+addEventListener('keydown', e => {        // Se ejecuta cada vez que PRESIONAS una tecla (e = información del evento)
+  if (e.code === 'ArrowLeft')  teclas.izquierda = true; // Flecha izquierda presionada: marca "izquierda" como activa
+  if (e.code === 'ArrowRight') teclas.derecha = true;   // Flecha derecha presionada: marca "derecha" como activa
+  if (e.code === 'ArrowUp')    teclas.arriba = true;    // Flecha arriba presionada: marca "arriba" como activa
+  if (e.code === 'ArrowDown')  teclas.abajo = true;     // Flecha abajo presionada: marca "abajo" como activa
+  if (e.code === 'Escape') teclas.salir = true;    // Para salir del minijuego
+  if (e.code === 'Space')  teclas.accion = true;   // Tecla de acción dentro del minijuego
+});                                       // Fin del bloque keydown
 
-addEventListener('keyup', e => {
-  if (e.code === 'ArrowLeft')  teclas.izquierda = false;
-  if (e.code === 'ArrowRight') teclas.derecha = false;
-  if (e.code === 'ArrowUp')    teclas.arriba = false;
-  if (e.code === 'ArrowDown')  teclas.abajo = false;
-});
+addEventListener('keyup', e => {          // Se ejecuta cada vez que SUELTAS una tecla
+  if (e.code === 'ArrowLeft')  teclas.izquierda = false; // Soltaste izquierda: se desactiva
+  if (e.code === 'ArrowRight') teclas.derecha = false;   // Soltaste derecha: se desactiva
+  if (e.code === 'ArrowUp')    teclas.arriba = false;    // Soltaste arriba: se desactiva
+  if (e.code === 'ArrowDown')  teclas.abajo = false;     // Soltaste abajo: se desactiva
+    if (e.code === 'Escape') teclas.salir = false;
+  if (e.code === 'Space')  teclas.accion = false;
+});                                       // Fin del bloque keyup
