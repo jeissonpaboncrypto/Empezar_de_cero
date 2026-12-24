@@ -1,173 +1,179 @@
+/* ================= VARIABLE GLOBAL ================= */
+:root {
+  --panel: 0px;                               /* Ancho reservado a cada lado para los controles (0 en computador) */
+}
+
+@media (pointer: coarse) {                    /* Solo en pantallas táctiles */
+  :root { --panel: clamp(100px, 20vw, 170px); } /* Cada panel ocupa el 20% del ancho (mín. 100px, máx. 170px) */
+}
+
 /* ================= PÁGINA ================= */
 body {
-  margin: 0;                                  /* Quita el margen blanco que el navegador pone por defecto */
-  min-height: 100vh;                          /* Alto mínimo: toda la ventana (versión antigua, de respaldo) */
-  min-height: 100dvh;                         /* Alto mínimo real en celular, sin contar la barra del navegador */
-  background: #111 url('fondo-iniciar.jpg') center / cover no-repeat fixed; /* Color de respaldo + imagen centrada que llena la pantalla, sin repetirse y fija al hacer scroll */
-  display: flex;                              /* Activa flexbox para poder centrar el juego */
-  justify-content: center;                    /* Centra el juego horizontalmente */
-  align-items: center;                        /* Centra el juego verticalmente */
-  overflow: hidden;                           /* Oculta las barras de scroll */
-  touch-action: none;                         /* En celular evita zoom y gestos del navegador al jugar */
-  overscroll-behavior: none;                  /* Evita el efecto de "rebote" o recargar al deslizar */
-  font-family: 'Press Start 2P', sans-serif;  /* Fuente pixelada; si no carga, usa una normal */
+  margin: 0;                                  /* Quita el margen por defecto */
+  min-height: 100vh;                          /* Alto mínimo: toda la ventana (respaldo) */
+  min-height: 100dvh;                         /* Alto real en celular, sin la barra del navegador */
+  background: #111 url('fondo-iniciar.jpg') center / cover no-repeat fixed; /* Imagen de fondo que llena la pantalla */
+  display: flex;                              /* Flexbox para centrar el juego */
+  justify-content: center;                    /* Centra horizontalmente */
+  align-items: center;                        /* Centra verticalmente */
+  overflow: hidden;                           /* Sin scroll */
+  touch-action: none;                         /* Sin zoom ni gestos del navegador */
+  overscroll-behavior: none;                  /* Sin efecto rebote */
+  font-family: 'Press Start 2P', sans-serif;  /* Fuente pixelada */
 }
 
 /* ================= CONTENEDOR DEL JUEGO ================= */
 #juego {
-  position: relative;                         /* Sirve de referencia para colocar menú y controles encima del canvas */
-  width: min(1500px, 100vw, calc(100vh * 16 / 9));  /* Ancho: el menor entre 1500px, el ancho de pantalla y lo que permite el alto (respaldo) */
-  width: min(1500px, 100vw, calc(100dvh * 16 / 9)); /* Lo mismo, pero con el alto real en celular */
-  aspect-ratio: 16 / 9;                       /* Mantiene siempre la forma horizontal 16:9 del canvas */
-  container-type: inline-size;                /* Permite que los hijos usen "cqw" (1% del ancho del juego) */
-  overflow: hidden;                           /* Recorta lo que se salga del recuadro */
+  position: relative;                         /* Referencia para el menú que va encima */
+  width: min(1500px, calc(100vw - 2 * var(--panel)), calc(100vh * 16 / 9));  /* Ancho: respeta los paneles laterales y el alto (respaldo) */
+  width: min(1500px, calc(100vw - 2 * var(--panel)), calc(100dvh * 16 / 9)); /* Igual, con el alto real en celular */
+  aspect-ratio: 16 / 9;                       /* Mantiene la forma 16:9 */
+  container-type: inline-size;                /* Permite usar "cqw" (1% del ancho del juego) en los hijos */
+  overflow: hidden;                           /* Recorta lo que se salga */
   border-radius: 12px;                        /* Esquinas redondeadas */
 }
 
 canvas {
-  display: block;                             /* Quita el pequeño espacio en blanco que deja debajo */
-  width: 100%;                                /* El canvas llena todo el ancho del juego */
-  height: 100%;                               /* El canvas llena todo el alto del juego */
-  background: url('fondo-mapa.jpg') center / cover no-repeat; /* Fondo del escenario (la ruta se cuenta desde la carpeta css/) */
+  display: block;                             /* Quita el espacio extra debajo */
+  width: 100%;                                /* Llena el ancho del juego */
+  height: 100%;                               /* Llena el alto del juego */
+  background: url('fondo-mapa.jpg') center / cover no-repeat; /* Fondo del escenario (ruta desde css/) */
 }
 
 canvas.oculto {
-  visibility: hidden;                         /* Esconde el canvas pero mantiene su espacio, así el botón sigue centrado */
+  visibility: hidden;                         /* Invisible pero ocupa su espacio */
 }
 
 /* ================= PANTALLA DE INICIO ================= */
 #pantalla-inicio {
-  position: absolute;                         /* Se coloca encima del canvas */
-  inset: 0;                                   /* Pegada a los 4 bordes: cubre todo el juego */
-  display: flex;                              /* Flexbox para centrar el botón */
-  align-items: center;                        /* Centra el botón verticalmente */
-  justify-content: center;                    /* Centra el botón horizontalmente */
-  background: none;                           /* Sin fondo propio: se ve el fondo de la página */
+  position: absolute;                         /* Encima del canvas */
+  inset: 0;                                   /* Cubre todo el juego */
+  display: flex;                              /* Para centrar el botón */
+  align-items: center;                        /* Centro vertical */
+  justify-content: center;                    /* Centro horizontal */
+  background: none;                           /* Sin fondo propio */
 }
 
 #pantalla-inicio.oculta {
-  display: none;                              /* Al tener la clase "oculta" (la pone main.js) el menú desaparece */
+  display: none;                              /* La clase "oculta" (main.js) esconde el menú */
 }
 
 #pantalla-inicio h1 {
-  position: absolute;                         /* Sale del flujo normal para no empujar al botón */
-  top: 15%;                                   /* Lo coloca al 15% desde arriba */
-  left: 0;                                    /* Pegado al borde izquierdo */
-  right: 0;                                   /* Pegado al borde derecho (ocupa todo el ancho) */
-  margin: 0;                                  /* Quita el margen por defecto del título */
-  text-align: center;                         /* Centra el texto */
-  font-size: clamp(14px, 5cqw, 40px);         /* Tamaño: mínimo 14px, máximo 40px, y 5% del ancho del juego entre medio */
-  color: #ffd000;                             /* Color de las letras (amarillo) */
-  text-shadow: 4px 4px 0 #4e06a0;             /* Sombra: 4px a la derecha, 4px abajo, sin difuminar, color morado */
+  position: absolute;                         /* Fuera del flujo para no mover el botón */
+  top: 15%;                                   /* 15% desde arriba */
+  left: 0;                                    /* Pegado a la izquierda */
+  right: 0;                                   /* Pegado a la derecha */
+  margin: 0;                                  /* Sin margen */
+  text-align: center;                         /* Texto centrado */
+  font-size: clamp(14px, 5cqw, 40px);         /* Tamaño que escala con el juego */
+  color: #ffd000;                             /* Letras amarillas */
+  text-shadow: 4px 4px 0 #4e06a0;             /* Sombra morada */
 }
 
 #btn-iniciar {
-  font-family: inherit;                       /* Usa la misma fuente pixelada de la página */
-  font-size: clamp(10px, 2.5cqw, 20px);       /* Tamaño de letra que escala con el juego (10px a 20px) */
-  padding: 2.5cqw 5cqw;                       /* Espacio interno proporcional: arriba/abajo y a los lados */
-  color: #c2ff0a;                             /* Color del texto del botón (verde lima) */
-  background: linear-gradient(#240148, #0a7fd1); /* Relleno degradado de arriba (morado) a abajo (azul) */
-  border: 3px solid #00bfff;                  /* Borde de 3px, color celeste */
-  border-radius: 50px;                        /* Bordes muy redondeados (forma de píldora) */
-  box-shadow: 0 6px 0 #06a027, 0 10px 20px rgba(0, 0, 0, 0.5); /* Sombra verde dura (efecto 3D) + sombra suave oscura */
-  cursor: pointer;                            /* El cursor se vuelve una manita al pasar encima */
-  transition: transform 0.1s, box-shadow 0.1s, filter 0.1s; /* Los cambios se animan en 0.1 segundos */
+  font-family: inherit;                       /* Misma fuente de la página */
+  font-size: clamp(10px, 2.5cqw, 20px);       /* Letra que escala con el juego */
+  padding: 2.5cqw 5cqw;                       /* Espacio interno proporcional */
+  color: #c2ff0a;                             /* Texto verde lima */
+  background: linear-gradient(#240148, #0a7fd1); /* Degradado morado a azul */
+  border: 3px solid #00bfff;                  /* Borde celeste */
+  border-radius: 50px;                        /* Forma de píldora */
+  box-shadow: 0 6px 0 #06a027, 0 10px 20px rgba(0, 0, 0, 0.5); /* Sombra 3D + sombra suave */
+  cursor: pointer;                            /* Manita al pasar el mouse */
+  transition: transform 0.1s, box-shadow 0.1s, filter 0.1s; /* Cambios suaves */
 }
 
-#btn-iniciar:hover {                          /* Cuando el mouse está encima del botón */
-  transform: scale(1.08);                     /* Se agranda un 8% */
-  filter: brightness(1.15);                   /* Se ilumina un 15% */
+#btn-iniciar:hover {                          /* Mouse encima */
+  transform: scale(1.08);                     /* Se agranda 8% */
+  filter: brightness(1.15);                   /* Se ilumina */
 }
 
-#btn-iniciar:active {                         /* Mientras se mantiene presionado */
-  transform: translateY(5px);                 /* Baja 5px, como si se hundiera */
-  box-shadow: 0 1px 0 #a02a06, 0 4px 10px rgba(0, 0, 0, 0.5); /* La sombra 3D se achica */
+#btn-iniciar:active {                         /* Presionado */
+  transform: translateY(5px);                 /* Se hunde 5px */
+  box-shadow: 0 1px 0 #a02a06, 0 4px 10px rgba(0, 0, 0, 0.5); /* Sombra 3D más pequeña */
 }
 
-/* ================= CONTROLES TÁCTILES ================= */
+/* ================= CONTROLES TÁCTILES (FUERA DEL CANVAS) ================= */
 #controles {
-  --s: clamp(36px, 9cqw, 64px);               /* Variable: tamaño de cada botón (entre 36px y 64px, según el ancho del juego) */
-  --m: 2cqw;                                  /* Variable: margen entre los botones y los bordes */
-  position: absolute;                         /* Se coloca encima del canvas */
-  inset: 0;                                   /* Cubre todo el juego */
-  pointer-events: none;                       /* El contenedor no bloquea toques; solo lo hacen los botones */
-  display: none;                              /* Oculto por defecto (en computador no se ve) */
+  --s: calc(var(--panel) / 3.2);              /* Tamaño de cada botón: depende del ancho del panel */
+  position: fixed;                            /* Fijo sobre la pantalla */
+  inset: 0;                                   /* Cubre toda la ventana */
+  display: none;                              /* Oculto en computador */
+  justify-content: space-between;             /* Un panel a la izquierda y otro a la derecha */
+  align-items: center;                        /* Paneles centrados verticalmente */
+  pointer-events: none;                       /* El contenedor no bloquea toques; solo los botones */
 }
 
-@media (pointer: coarse) {                    /* Solo si el dispositivo es táctil (celular o tablet) */
-  #controles { display: block; }              /* Muestra los controles */
+@media (pointer: coarse) {                    /* Solo en pantallas táctiles */
+  #controles { display: flex; }               /* Muestra los controles */
 }
 
 #controles.oculto-controles {
-  visibility: hidden;                         /* Oculto hasta que se pulse "Iniciar juego" (main.js quita esta clase) */
+  visibility: hidden;                         /* Ocultos hasta pulsar "Iniciar juego" */
+}
+
+#dpad, #acciones {
+  width: var(--panel);                        /* Cada panel mide lo reservado a los lados del juego */
+  display: grid;                              /* Cuadrícula para ordenar los botones */
+  justify-content: center;                    /* Centra la cuadrícula horizontalmente */
+  align-content: center;                      /* Centra la cuadrícula verticalmente */
+  gap: calc(var(--s) * 0.08);                 /* Espacio pequeño entre botones */
+}
+
+#dpad {
+  grid-template-columns: repeat(3, var(--s)); /* 3 columnas del tamaño de un botón */
+  grid-template-rows: repeat(3, var(--s));    /* 3 filas del tamaño de un botón */
+}
+
+#acciones {
+  grid-template-columns: var(--s);            /* 1 columna */
+  grid-template-rows: repeat(2, var(--s));    /* 2 filas: A arriba, ✕ abajo */
+  gap: calc(var(--s) * 0.4);                  /* Más separación para no tocar el botón equivocado */
 }
 
 #controles button {
   pointer-events: auto;                       /* Los botones sí reciben toques */
-  position: absolute;                         /* Cada botón se coloca con left/right/bottom */
-  width: var(--s);                            /* Ancho = tamaño definido arriba */
-  height: var(--s);                           /* Alto = tamaño definido arriba (botón cuadrado) */
-  border: 2px solid #fff;                     /* Borde blanco de 2px */
-  border-radius: 50%;                         /* 50% lo convierte en círculo */
-  background: rgba(0, 0, 0, 0.45);            /* Fondo negro semitransparente */
-  color: #fff;                                /* Símbolo (flecha, A, ✕) en blanco */
-  font-size: calc(var(--s) * 0.4);            /* Tamaño del símbolo: 40% del botón */
-  padding: 0;                                 /* Sin relleno interno, para que el símbolo quede centrado */
-  touch-action: none;                         /* Evita zoom o scroll al tocar el botón */
-  user-select: none;                          /* Evita que se seleccione el texto al mantener pulsado */
-  -webkit-user-select: none;                  /* Lo mismo para Safari (iPhone) */
+  width: var(--s);                            /* Ancho del botón */
+  height: var(--s);                           /* Alto del botón */
+  border: 2px solid #fff;                     /* Borde blanco */
+  border-radius: 50%;                         /* Círculo */
+  background: rgba(0, 0, 0, 0.55);            /* Fondo oscuro semitransparente */
+  color: #fff;                                /* Símbolo blanco */
+  font-size: calc(var(--s) * 0.4);            /* Símbolo proporcional al botón */
+  padding: 0;                                 /* Símbolo bien centrado */
+  touch-action: none;                         /* Sin zoom ni scroll al tocar */
+  user-select: none;                          /* No selecciona texto */
+  -webkit-user-select: none;                  /* Igual para Safari */
 }
 
-#controles button:active {                    /* Mientras el dedo está sobre el botón */
-  background: rgba(255, 255, 255, 0.4);       /* Se aclara para dar respuesta visual */
+#controles button:active {                    /* Mientras el dedo está encima */
+  background: rgba(255, 255, 255, 0.4);       /* Se aclara */
 }
 
-/* ----- D-pad (flechas), abajo a la izquierda ----- */
-#dpad button[data-tecla="arriba"] {           /* Flecha ▲ */
-  left: calc(var(--m) + var(--s) * 1.15);     /* Distancia desde la izquierda: queda en la columna central */
-  bottom: calc(var(--m) + var(--s) * 2.3);    /* Distancia desde abajo: fila superior */
-}
-#dpad button[data-tecla="izquierda"] {        /* Flecha ◀ */
-  left: var(--m);                             /* Pegada al margen izquierdo */
-  bottom: calc(var(--m) + var(--s) * 1.15);   /* Fila del medio */
-}
-#dpad button[data-tecla="derecha"] {          /* Flecha ▶ */
-  left: calc(var(--m) + var(--s) * 2.3);      /* Columna derecha del D-pad */
-  bottom: calc(var(--m) + var(--s) * 1.15);   /* Fila del medio */
-}
-#dpad button[data-tecla="abajo"] {            /* Flecha ▼ */
-  left: calc(var(--m) + var(--s) * 1.15);     /* Columna central */
-  bottom: var(--m);                           /* Fila inferior, pegada al margen de abajo */
-}
-
-/* ----- Botones de acción, abajo a la derecha ----- */
-#acciones button[data-tecla="accion"] {       /* Botón A */
-  right: var(--m);                            /* Pegado al margen derecho */
-  bottom: calc(var(--m) + var(--s) * 1.15);   /* Un poco más arriba que el botón ✕ */
-}
-#acciones button[data-tecla="salir"] {        /* Botón ✕ */
-  right: calc(var(--m) + var(--s) * 1.15);    /* A la izquierda del botón A */
-  bottom: var(--m);                           /* Pegado al margen de abajo */
-}
+/* Posición de cada flecha dentro de la cuadrícula 3x3 (fila / columna) */
+#dpad button[data-tecla="arriba"]    { grid-area: 1 / 2; }  /* Fila 1, columna 2 */
+#dpad button[data-tecla="izquierda"] { grid-area: 2 / 1; }  /* Fila 2, columna 1 */
+#dpad button[data-tecla="derecha"]   { grid-area: 2 / 3; }  /* Fila 2, columna 3 */
+#dpad button[data-tecla="abajo"]     { grid-area: 3 / 2; }  /* Fila 3, columna 2 */
 
 /* ================= AVISO PARA GIRAR EL CELULAR ================= */
 #girar {
-  display: none;                              /* Oculto por defecto (en computador y celular horizontal) */
+  display: none;                              /* Oculto por defecto */
 }
 
-@media (pointer: coarse) and (orientation: portrait) { /* Solo en pantallas táctiles puestas en vertical */
+@media (pointer: coarse) and (orientation: portrait) { /* Táctil en vertical */
   #girar {
-    display: flex;                            /* Lo muestra y permite centrar el texto */
-    position: fixed;                          /* Fijo sobre toda la pantalla */
+    display: flex;                            /* Se muestra */
+    position: fixed;                          /* Sobre toda la pantalla */
     inset: 0;                                 /* Cubre los 4 bordes */
-    z-index: 10;                              /* Se coloca por encima de todo lo demás */
-    align-items: center;                      /* Centra el texto verticalmente */
-    justify-content: center;                  /* Centra el texto horizontalmente */
-    padding: 20px;                            /* Espacio para que el texto no toque los bordes */
+    z-index: 10;                              /* Por encima de todo */
+    align-items: center;                      /* Centra verticalmente */
+    justify-content: center;                  /* Centra horizontalmente */
+    padding: 20px;                            /* Margen interior */
     text-align: center;                       /* Texto centrado */
     line-height: 1.8;                         /* Separación entre líneas */
-    font-size: 14px;                          /* Tamaño del mensaje */
+    font-size: 14px;                          /* Tamaño del texto */
     color: #fff;                              /* Texto blanco */
-    background: #111;                         /* Fondo casi negro que tapa el juego */
+    background: #111;                         /* Fondo que tapa el juego */
   }
 }

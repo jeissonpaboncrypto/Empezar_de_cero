@@ -9,28 +9,30 @@
 </head>
 <body> <!-- Todo lo que se ve en pantalla -->
 
-  <div id="juego"> <!-- Caja que envuelve el canvas, el menú y los controles -->
-    <canvas id="lienzo" width="800" height="450" class="oculto"></canvas> <!-- Superficie de dibujo del juego: 800 de ancho por 450 de alto -->
+  <div id="juego"> <!-- Caja del juego: canvas + menú de inicio -->
+    <canvas id="lienzo" width="800" height="450" class="oculto"></canvas> <!-- Superficie de dibujo -->
 
-    <div id="pantalla-inicio"> <!-- Menú que tapa el canvas al principio -->
-      <h1>Una nueva aventura</h1> <!-- Título del juego -->
-      <button id="btn-iniciar">Iniciar juego</button> <!-- Botón que arranca el juego -->
-    </div> <!-- Fin del menú -->
+    <div id="pantalla-inicio"> <!-- Menú inicial -->
+      <h1>Una nueva aventura</h1> <!-- Título -->
+      <button id="btn-iniciar">Iniciar juego</button> <!-- Botón de iniciar -->
+    </div>
+  </div> <!-- Aquí termina #juego: los controles van AFUERA -->
 
-    <div id="controles" class="oculto-controles"> <!-- Controles táctiles (solo se ven en celular) -->
-      <div id="dpad"> <!-- Flechas de movimiento -->
-        <button data-tecla="arriba">▲</button>
-        <button data-tecla="izquierda">◀</button>
-        <button data-tecla="derecha">▶</button>
-        <button data-tecla="abajo">▼</button>
-      </div>
-      <div id="acciones"> <!-- Botones de acción -->
-        <button data-tecla="accion">A</button>
-        <button data-tecla="salir">✕</button>
-      </div>
-    </div> <!-- Fin de los controles -->
-  </div> <!-- Fin de la caja del juego -->
- <div id="girar">Gira tu celular<br>para jugar en horizontal</div>
-  <script type="module" src="js/main.js"></script> <!-- Carga el JS principal como módulo (permite usar import/export) -->
+  <div id="controles" class="oculto-controles"> <!-- Controles táctiles, fuera del canvas -->
+    <div id="dpad"> <!-- Panel izquierdo: flechas -->
+      <button data-tecla="arriba">▲</button>
+      <button data-tecla="izquierda">◀</button>
+      <button data-tecla="derecha">▶</button>
+      <button data-tecla="abajo">▼</button>
+    </div>
+    <div id="acciones"> <!-- Panel derecho: acciones -->
+      <button data-tecla="accion">A</button>
+      <button data-tecla="salir">✕</button>
+    </div>
+  </div>
+
+  <div id="girar">Gira tu celular<br>para jugar en horizontal</div> <!-- Aviso en vertical -->
+
+  <script type="module" src="js/main.js"></script> <!-- JS principal -->
 </body>
 </html>
