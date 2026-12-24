@@ -11,8 +11,8 @@ export const estado = {
 
   // Paredes invisibles: cada una es un rectángulo { x, y, w, h }
   paredes: [
-    { x: 0, y: 300, w: 1500,  h: 40 },    // Pared horizontal arriba
-    { x: 0, y: 150, w: 1500, h: 40  },    // Pared horizontal abajp
+    { x: 0, y: 140, w: 1500,  h: 40 },    // Pared horizontal arriba
+    { x: 0, y: 280, w: 1500, h: 40  },    // Pared horizontal abajp
   ],
 
   modo: 'mapa',                  // 'mapa' o 'minijuego'
@@ -20,9 +20,9 @@ export const estado = {
   puedeEntrar: true,             // Evita reentrar en bucle al salir de un portal
 
   portales: [                    // Los 3 cuadrados: id, posición y tamaño
-    { id: 'mini1', x: 120, y: 200,  w: 64, h: 64 },
-    { id: 'mini2', x: 380, y: 200, w: 64, h: 64 },
-    { id: 'mini3', x: 640, y: 200, w: 64, h: 64 },
+    { id: 'mini1', x: 200, y: 170,  w: 34, h: 34 },
+    { id: 'mini2', x: 380, y: 200, w: 34, h: 34 },
+    { id: 'mini3', x: 640, y: 250, w: 34, h: 34 },
   ],
 };
 
