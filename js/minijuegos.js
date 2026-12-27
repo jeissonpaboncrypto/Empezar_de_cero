@@ -38,12 +38,6 @@ function rectRedondeado(ctx, x, y, w, h, r) {      // Traza un rectángulo con e
   ctx.closePath();
 }
 
-function titulo(ctx, texto) {                      // Título sencillo para los minijuegos de relleno
-  ctx.fillStyle = '#fff';
-  ctx.font = '20px sans-serif';
-  ctx.fillText(texto, 20, 35);
-}
-
 function dibujarBotonX(ctx) {                      // Dibuja el botón ✕ encima de cualquier minijuego
   const b = BOTON_X;
   ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
@@ -60,15 +54,15 @@ function dibujarBotonX(ctx) {                      // Dibuja el botón ✕ encim
 // ---------------------------------------------------------------------
 //  MINIJUEGO 1: SOPA DE LETRAS 20x20
 // ---------------------------------------------------------------------
-const N = 20;                                      // La sopa es de 20 x 20
-const CELDA = 20;                                  // Tamaño de cada celda en píxeles del canvas
+const N = 15;                                      // La sopa es de 20 x 20
+const CELDA = 26;                                  // Tamaño de cada celda en píxeles del canvas
 const PANEL = { x: 16, y: 16, w: 416, h: 416 };    // Cuadro blanco (con 16px de margen al borde del canvas)
 const GX = 24;                                     // Donde empieza la primera celda (X) = panel + 8px de relleno
 const GY = 24;                                     // Donde empieza la primera celda (Y)
 
 // Palabras a encontrar: en MAYÚSCULAS, sin tildes y de máximo 20 letras
-const PALABRAS = ['AMOR', 'CONFIANZA', 'CONEXION', 'FELICIDAD', 'PAZ',
-                  'COMUNICACION', 'SINCERIDAD', 'PASION', 'DESEO', 'TERNURA'];
+const PALABRAS = ['AMOR', 'CONFIANZA', 'COMUNICACION', 'CONEXION', 'TERNURA',
+                  'DESEO', 'SINCERIDAD', 'PASION', 'FELICIDAD', 'PAZ'];
 
 // Un color por palabra (se usa para el subrayado y para la marca en la sopa)
 const COLORES = ['#ff6b81', '#ffa94d', '#fcc419', '#69db7c', '#38d9a9',
@@ -230,7 +224,7 @@ function dibujarSopa(ctx, estado) {
     if (p.encontrada) capsula(ctx, p.encontrada.r0, p.encontrada.c0, p.encontrada.r1, p.encontrada.c1, p.color, 0.55);
   });
 
-  // Selección en curso (azul violeta)
+  // Selección en curso (gris azulado)
   if (s.sel) capsula(ctx, s.sel.r0, s.sel.c0, s.sel.r1, s.sel.c1, '#7c83fd', 0.4);
 
   // Letras
@@ -301,6 +295,558 @@ function dibujarSopa(ctx, estado) {
 }
 
 // ---------------------------------------------------------------------
+//  MINIJUEGO 2: ROMPECABEZAS DE 20 PIEZAS (4 columnas x 5 filas)
+// ---------------------------------------------------------------------
+const COLS = 4;                                    // Columnas del rompecabezas
+const FILAS = 5;                                   // Filas del rompecabezas (4 x 5 = 20 piezas)
+const PW = 54;                                     // Ancho del "cuerpo" de cada pieza (sin contar las lengüetas)
+const PH = 62;                                     // Alto del "cuerpo" de cada pieza
+const TAB = 11;                                    // Cuánto sobresale una lengüeta (se usa para dar espacio en las bandejas)
+const BX = 292;                                    // Esquina izquierda del tablero (centrado: (800 - 4*54) / 2)
+const BY = 70;                                     // Esquina superior del tablero
+const SNAP = 28;                                   // Distancia máxima (en píxeles) para que la pieza se "pegue" sola
+
+const RUTA_PUZZLE = 'img/rompecabezas.jpg';        // Imagen del rompecabezas (ruta contada desde index.html)
+
+const imgPuzzle = new Image();                     // Carga la imagen del rompecabezas
+imgPuzzle.src = RUTA_PUZZLE;
+
+// Bandejas laterales: x del panel y x de las 2 columnas de fichas (cuerpo de la pieza)
+const BANDEJAS = [
+  { x: 84,  cols: [101, 177] },                    // Bandeja izquierda
+  { x: 552, cols: [569, 645] },                    // Bandeja derecha
+];
+const BANDEJA_Y = 26;                              // Y de la primera fila de fichas
+const BANDEJA_PASO = PH + 2 * TAB;                 // Separación vertical entre filas (deja sitio a las lengüetas)
+
+function posicionesCasa() {                        // Devuelve las 20 posiciones donde reposan las fichas
+  const lista = [];
+  BANDEJAS.forEach(b => {
+    for (let f = 0; f < 5; f++)
+      b.cols.forEach(x => lista.push({ x, y: BANDEJA_Y + f * BANDEJA_PASO }));
+  });
+  return lista;
+}
+
+// --- Forma de las piezas (lengüetas y huecos) ---
+// En cada lado de una pieza: 1 = lengüeta hacia afuera, -1 = hueco hacia adentro, 0 = borde recto.
+// Dos piezas vecinas siempre tienen valores opuestos en el lado que comparten, así encajan.
+function crearFormas() {
+  const azar = () => (Math.random() < 0.5 ? 1 : -1);
+  // hor[f][c]: lado entre la fila f-1 y la fila f, en la columna c (el valor es el de la pieza de arriba)
+  const hor = Array.from({ length: FILAS + 1 }, () => Array.from({ length: COLS }, azar));
+  // ver[f][c]: lado entre la columna c-1 y la columna c, en la fila f (el valor es el de la pieza de la izquierda)
+  const ver = Array.from({ length: FILAS }, () => Array.from({ length: COLS + 1 }, azar));
+
+  const formas = {};                                                // Se guarda por id de pieza (0..19)
+  for (let f = 0; f < FILAS; f++)
+    for (let c = 0; c < COLS; c++)
+      formas[f * COLS + c] = {
+        t: f === 0 ? 0 : -hor[f][c],                                // Arriba: recto si es la primera fila
+        b: f === FILAS - 1 ? 0 : hor[f + 1][c],                     // Abajo: recto si es la última fila
+        l: c === 0 ? 0 : -ver[f][c],                                // Izquierda: recto si es la primera columna
+        r: c === COLS - 1 ? 0 : ver[f][c + 1],                      // Derecha: recto si es la última columna
+      };
+  return formas;
+}
+
+// Traza UN lado de la pieza, desde (x0,y0) en la dirección (ux,uy), con la normal hacia afuera (nx,ny)
+function trazarLado(ctx, x0, y0, ux, uy, nx, ny, L, signo) {
+  if (signo === 0) {                                                // Lado recto
+    ctx.lineTo(x0 + ux * L, y0 + uy * L);
+    return;
+  }
+  const K = 0.8 * Math.min(PW, PH);                                 // Escala de la altura de la lengüeta
+  const t = 0.1;                                                    // Grosor relativo del cuello
+  // P(l, w): punto a una fracción "l" del lado y a una altura "w" (signo + = afuera, - = adentro)
+  const P = (l, w) => [x0 + ux * L * l + nx * signo * w * K, y0 + uy * L * l + ny * signo * w * K];
+  ctx.bezierCurveTo(...P(0.2, 0),       ...P(0.5, -t),        ...P(0.5 - t, t));       // Hasta el cuello
+  ctx.bezierCurveTo(...P(0.5 - 2 * t, 3 * t), ...P(0.5 + 2 * t, 3 * t), ...P(0.5 + t, t)); // La "cabeza" redonda
+  ctx.bezierCurveTo(...P(0.5, -t),      ...P(0.8, 0),         ...P(1, 0));             // Vuelve al borde
+}
+
+// Traza el contorno completo de una pieza con su esquina superior izquierda en (x, y)
+function trazarPieza(ctx, x, y, f) {
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  trazarLado(ctx, x,      y,      1,  0,  0, -1, PW, f.t);          // Arriba (de izquierda a derecha)
+  trazarLado(ctx, x + PW, y,      0,  1,  1,  0, PH, f.r);          // Derecha (de arriba a abajo)
+  trazarLado(ctx, x + PW, y + PH, -1, 0,  0,  1, PW, f.b);          // Abajo (de derecha a izquierda)
+  trazarLado(ctx, x,      y + PH, 0, -1, -1,  0, PH, f.l);          // Izquierda (de abajo a arriba)
+  ctx.closePath();
+}
+
+function crearPuzzle() {                           // Crea una partida nueva con las fichas mezcladas
+  const casas = posicionesCasa();
+  const formas = crearFormas();
+  const ids = Array.from({ length: COLS * FILAS }, (_, i) => i);    // 0..19
+  for (let i = ids.length - 1; i > 0; i--) {                        // Mezcla (Fisher-Yates)
+    const j = aleatorio(i + 1);
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  return {
+    piezas: ids.map((id, k) => ({
+      id,
+      col: id % COLS,                                               // Columna que le corresponde en el tablero
+      fila: Math.floor(id / COLS),                                  // Fila que le corresponde en el tablero
+      forma: formas[id],                                            // Sus lengüetas y huecos
+      hx: casas[k].x, hy: casas[k].y,                               // Su casa (fuera del tablero)
+      x: casas[k].x,  y: casas[k].y,                                // Posición actual
+      objetivo: null,                                               // Hacia dónde se desliza (si se mueve sola)
+      colocada: false,                                              // true cuando ya está en su lugar correcto
+    })),
+    arrastre: null,                                                 // Pieza que se arrastra: { pieza, dx, dy }
+    completada: false,
+    t: 0,                                                           // Cronómetro para animar al personaje al ganar
+  };
+}
+
+function recortePuzzle(img) {                      // Recorta la imagen (centrada) para que encaje en el tablero sin deformarse
+  const A = (COLS * PW) / (FILAS * PH);                             // Proporción del tablero
+  let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
+  if (sw / sh > A) { const nw = sh * A; sx = (sw - nw) / 2; sw = nw; }   // Imagen más ancha: recorta a los lados
+  else             { const nh = sw / A; sy = (sh - nh) / 2; sh = nh; }   // Imagen más alta: recorta arriba/abajo
+  return { sx, sy, sw, sh };
+}
+
+function dibujarPieza(ctx, q, rec, elevada) {      // Dibuja una pieza con su forma de rompecabezas
+  if (elevada) {                                                    // Pieza en el aire: primero su sombra
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = '#fff';
+    trazarPieza(ctx, q.x, q.y, q.forma);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.save();
+  trazarPieza(ctx, q.x, q.y, q.forma);
+  ctx.clip();                                                       // Todo lo que se dibuje ahora queda recortado a la forma
+  if (rec) {
+    // Dibuja la imagen completa desplazada para que SU trozo caiga justo sobre esta pieza
+    ctx.drawImage(imgPuzzle, rec.sx, rec.sy, rec.sw, rec.sh,
+                  q.x - q.col * PW, q.y - q.fila * PH, COLS * PW, FILAS * PH);
+  } else {                                                          // Si la imagen no carga: color liso con el número
+    ctx.fillStyle = '#ffd6e0';
+    ctx.fillRect(q.x - TAB, q.y - TAB, PW + 2 * TAB, PH + 2 * TAB);
+    ctx.fillStyle = '#4a5d8f';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(q.id + 1, q.x + PW / 2, q.y + PH / 2);
+  }
+  ctx.restore();                                                    // Quita el recorte
+
+  trazarPieza(ctx, q.x, q.y, q.forma);                              // Contorno de la pieza
+  ctx.strokeStyle = q.colocada ? 'rgba(74, 93, 143, 0.35)' : 'rgba(74, 93, 143, 0.75)';
+  ctx.lineWidth = 1.5;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+}
+
+function dibujarRompecabezas(ctx, estado) {
+  const s = estado.mini2;
+  if (!s) return;
+
+  const lista = imgPuzzle.complete && imgPuzzle.naturalWidth > 0;   // ¿Ya cargó la imagen?
+  const rec = lista ? recortePuzzle(imgPuzzle) : null;
+
+  // Fondo pastel (azul cielo → lila → durazno)
+  const fondo = ctx.createLinearGradient(0, 0, 800, 450);
+  fondo.addColorStop(0, '#d6f0ff');
+  fondo.addColorStop(0.5, '#e3e8ff');
+  fondo.addColorStop(1, '#fff0d9');
+  ctx.fillStyle = fondo;
+  ctx.fillRect(0, 0, 800, 450);
+
+  // Bandejas laterales (panel translúcido + huecos donde reposan las fichas)
+  BANDEJAS.forEach(b => {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    rectRedondeado(ctx, b.x, BANDEJA_Y - TAB - 6, 164, 5 * BANDEJA_PASO + 12, 12);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(74, 93, 143, 0.07)';
+    for (let f = 0; f < 5; f++)
+      b.cols.forEach(x => { rectRedondeado(ctx, x, BANDEJA_Y + f * BANDEJA_PASO, PW, PH, 6); ctx.fill(); });
+  });
+
+  // Cuadro central: totalmente blanco, con sombra suave
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.18)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 3;
+  ctx.fillStyle = '#fff';
+  rectRedondeado(ctx, BX - 8, BY - 8, COLS * PW + 16, FILAS * PH + 16, 12);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+
+  if (s.completada && rec) {
+    // Al terminar se muestra la imagen entera, sin líneas entre piezas
+    ctx.drawImage(imgPuzzle, rec.sx, rec.sy, rec.sw, rec.sh, BX, BY, COLS * PW, FILAS * PH);
+  } else {
+    // Piezas: primero las ya colocadas, luego las sueltas y por último la que arrastras (encima de todo)
+    const arrastrada = s.arrastre ? s.arrastre.pieza : null;
+    s.piezas.filter(q => q.colocada).forEach(q => dibujarPieza(ctx, q, rec, false));
+    s.piezas.filter(q => !q.colocada && q !== arrastrada).forEach(q => dibujarPieza(ctx, q, rec, false));
+    if (arrastrada) dibujarPieza(ctx, arrastrada, rec, true);
+  }
+
+  // Título y mensajes
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#4a5d8f';
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText(s.completada ? '¡COMPLETADO!' : 'ROMPECABEZAS', 400, 38);
+  ctx.fillStyle = '#6b7ba8';
+  ctx.font = '13px sans-serif';
+  ctx.fillText(s.completada ? 'Toca para jugar de nuevo' : 'Arrastra las fichas al cuadro', 400, 424);
+
+  // Contador (a la derecha)
+  const puestas = s.piezas.filter(q => q.colocada).length;
+  ctx.fillStyle = '#6b7ba8';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('PIEZAS', 758, 205);
+  ctx.fillStyle = '#4a5d8f';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText(`${puestas}/${COLS * FILAS}`, 758, 236);
+
+  // Personaje (a la izquierda)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.beginPath();
+  ctx.arc(42, 372, 38, 0, Math.PI * 2);
+  ctx.fill();
+  const img = imgsPersonaje[s.completada ? Math.floor(s.t / 0.2) % 4 : 0];
+  if (img.complete && img.naturalWidth > 0) {
+    const k = Math.min(72 / img.naturalWidth, 140 / img.naturalHeight);
+    const w = img.naturalWidth * k, h = img.naturalHeight * k;
+    ctx.drawImage(img, 42 - w / 2, 430 - h, w, h);
+  }
+}
+
+function soltarPieza(s, cancelar) {                // Se llama al soltar la pieza: ¿se pega o vuelve a su casa?
+  const q = s.arrastre.pieza;
+  s.arrastre = null;
+  const tx = BX + q.col * PW, ty = BY + q.fila * PH;                // Posición correcta en el tablero
+  if (!cancelar && Math.hypot(q.x - tx, q.y - ty) <= SNAP) {        // Suficientemente cerca
+    q.colocada = true;
+    q.objetivo = { x: tx, y: ty };                                  // Se desliza sola a su lugar exacto
+    s.completada = s.piezas.every(z => z.colocada);
+  } else {                                                          // Muy lejos (o cancelado)
+    q.objetivo = { x: q.hx, y: q.hy };                              // Vuelve a su casa
+  }
+}
+
+// ---------------------------------------------------------------------
+//  MINIJUEGO 3: PUNTERÍA (encestar 5 pelotas)
+// ---------------------------------------------------------------------
+const CANCHA = { x: 130, y: 16, w: 540, h: 418 };  // Cuadro blanco donde ocurre todo
+const ORIGEN = { x: 400, y: 320 };                 // Donde reposa la pelota lista para lanzar
+const RADIO = 13;                                  // Radio de la pelota
+const GRAVEDAD = 560;                              // Qué tan rápido cae la pelota (píxeles/segundo²)
+const VMAX = 700;                                  // Velocidad máxima de lanzamiento (con el arrastre al máximo)
+const ARRASTRE_MAX = 110;                           // Hasta dónde se puede jalar la pelota (píxeles)
+const ARRASTRE_MIN = 14;                           // Jalón mínimo: menos que esto cancela el lanzamiento
+const META = 5;                                    // Pelotas que hay que encestar para ganar
+const ESPERA_BOLA = 0.4;                           // Segundos hasta que aparece la siguiente pelota
+const MOSTRAR_TRAYECTORIA = true;                  // true = muestra puntitos con la trayectoria mientras apuntas
+const TRAYECTORIA_SEG = 1.0;                       // Cuántos segundos de trayectoria se muestran
+
+const ARO_Y = 140;                                 // Altura del aro (no cambia)
+const ARO_ANCHO = 76;                              // Distancia entre los dos bordes del aro (la "boca")
+const ARO_R = 5;                                   // Grosor de los bordes del aro (con física)
+const ARO_VEL = 100;                               // Velocidad constante del aro (píxeles/segundo)
+const ARO_MIN = CANCHA.x + ARO_ANCHO / 2 + 30;     // Límite izquierdo del recorrido del aro
+const ARO_MAX = CANCHA.x + CANCHA.w - ARO_ANCHO / 2 - 30; // Límite derecho
+const REBOTE = 0.62;                               // Rebote en el aro (0 = se pega, 1 = rebote perfecto)
+
+const K_LANZAMIENTO = VMAX / ARRASTRE_MAX;         // Cuánta velocidad se gana por cada píxel jalado
+
+function crearPunteria() {                         // Crea una partida nueva
+  return {
+    aro: { x: (ARO_MIN + ARO_MAX) / 2, dir: 1 },   // Posición del aro y sentido (1 = derecha, -1 = izquierda)
+    bolas: [],                                     // Pelotas en el aire
+    lista: true,                                   // true = hay una pelota esperando en el origen
+    espera: 0,                                     // Cronómetro para la siguiente pelota
+    arrastre: null,                                // Mientras jalas: { dx, dy, len }
+    puntos: 0,                                     // Pelotas encestadas
+    destellos: [],                                 // Textos "+1" que suben al encestar
+    completada: false,
+    t: 0,                                          // Cronómetro para animar al personaje al ganar
+  };
+}
+
+function limitarArrastre(p) {                      // Convierte la posición del dedo en un jalón válido
+  let dx = p.x - ORIGEN.x;
+  let dy = p.y - ORIGEN.y;
+  if (dy < 0) dy = 0;                                               // Solo se puede jalar hacia abajo
+  const len = Math.hypot(dx, dy);
+  if (len > ARRASTRE_MAX) {                                         // Limita la potencia máxima
+    dx *= ARRASTRE_MAX / len;
+    dy *= ARRASTRE_MAX / len;
+  }
+  return { dx, dy, len: Math.min(len, ARRASTRE_MAX) };
+}
+
+function pasoPunteria(s, h) {                      // Avanza la física un pequeño paso de tiempo h (segundos)
+  // 1) Mueve el aro a velocidad constante y rebota en los límites (ida y vuelta)
+  s.aro.x += s.aro.dir * ARO_VEL * h;
+  if (s.aro.x > ARO_MAX) { s.aro.x = ARO_MAX; s.aro.dir = -1; }
+  else if (s.aro.x < ARO_MIN) { s.aro.x = ARO_MIN; s.aro.dir = 1; }
+  const vAro = s.aro.dir * ARO_VEL;                                 // Velocidad actual del aro
+
+  // 2) Mueve cada pelota
+  for (const b of s.bolas) {
+    b.py = b.y;                                                     // Guarda la altura anterior (para saber si cruzó el aro)
+    b.vy += GRAVEDAD * h;                                           // La gravedad acelera hacia abajo
+    b.x += b.vx * h;                                                // Movimiento parabólico: x constante...
+    b.y += b.vy * h;                                                // ...y y con gravedad
+    b.rot += (b.vx * h) / RADIO;                                    // Giro visual
+    b.t += h;
+
+    if (b.encestada) { b.vx *= Math.pow(0.05, h); continue; }       // Ya encestó: cae por la red sin chocar
+
+    // 3) Choque con los dos bordes del aro (son círculos pequeños)
+    for (const lado of [-1, 1]) {
+      const rx = s.aro.x + lado * ARO_ANCHO / 2;                    // Posición del borde
+      const dx = b.x - rx, dy = b.y - ARO_Y;
+      const dist = Math.hypot(dx, dy);
+      const minimo = RADIO + ARO_R;
+      if (dist < minimo && dist > 0.0001) {                         // La pelota toca el borde
+        const nx = dx / dist, ny = dy / dist;                       // Dirección del choque (de borde a pelota)
+        b.x = rx + nx * minimo;                                     // La saca del borde para que no se incruste
+        b.y = ARO_Y + ny * minimo;
+        const rvx = b.vx - vAro, rvy = b.vy;                        // Velocidad respecto al aro (el aro también se mueve)
+        const vn = rvx * nx + rvy * ny;                             // Qué tanto se acerca al borde
+        if (vn < 0) {                                               // Solo rebota si se estaba acercando
+          const j = -(1 + REBOTE) * vn;
+          b.vx += j * nx;
+          b.vy += j * ny;
+        }
+      }
+    }
+
+    // 4) ¿Encestó? Cruza la línea del aro hacia abajo, dentro de la boca
+    if (b.py < ARO_Y && b.y >= ARO_Y && b.vy > 0 && Math.abs(b.x - s.aro.x) < ARO_ANCHO / 2) {
+      b.encestada = true;
+      s.puntos++;
+      s.destellos.push({ x: s.aro.x, y: ARO_Y - 14, t: 0 });
+      if (s.puntos >= META) {                                       // ¡Ganó!
+        s.completada = true;
+        s.bolas = [];
+        s.arrastre = null;
+        s.lista = false;                                            // Ya no hay pelota de reposo
+        return;
+      }
+    }
+  }
+
+  // 5) Quita las pelotas que fallaron (salen del cuadro) o que ya cayeron por la red
+  s.bolas = s.bolas.filter(b =>
+    !(b.y > CANCHA.y + CANCHA.h + RADIO ||                          // Cayó por debajo del cuadro
+      b.x < CANCHA.x - RADIO || b.x > CANCHA.x + CANCHA.w + RADIO ||// Salió por un lado
+      (b.encestada && b.y > ARO_Y + 80) ||                          // Atravesó la red
+      b.t > 10));                                                   // Seguridad: no vive más de 10 s
+}
+
+// --- Dibujo ---
+function dibujarBola(ctx, x, y, rot, alfa, escala) {  // Dibuja una pelota de baloncesto
+  ctx.save();
+  ctx.globalAlpha = alfa;
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(escala, escala);
+  ctx.beginPath();
+  ctx.arc(0, 0, RADIO, 0, Math.PI * 2);
+  ctx.fillStyle = '#ff9d4d';
+  ctx.fill();
+  ctx.save();
+  ctx.clip();                                                       // Las líneas no se salen de la pelota
+  ctx.strokeStyle = '#b5561a';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-RADIO, 0); ctx.lineTo(RADIO, 0);
+  ctx.moveTo(0, -RADIO); ctx.lineTo(0, RADIO);
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(-RADIO * 1.55, 0, RADIO * 1.15, -0.8, 0.8); ctx.stroke();
+  ctx.beginPath(); ctx.arc(RADIO * 1.55, 0, RADIO * 1.15, Math.PI - 0.8, Math.PI + 0.8); ctx.stroke();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(0, 0, RADIO, 0, Math.PI * 2);
+  ctx.strokeStyle = '#b5561a';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function dibujarAro(ctx, x) {                      // Dibuja el aro con su red
+  const l = x - ARO_ANCHO / 2, r = x + ARO_ANCHO / 2;
+  const w = ARO_ANCHO, inset = 12, bajo = ARO_Y + 46, n = 6;       // Ancho, estrechamiento y largo de la red
+
+  ctx.strokeStyle = 'rgba(110, 110, 140, 0.75)';                    // Red (malla de rombos)
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    ctx.moveTo(l + i * w / n, ARO_Y);
+    ctx.lineTo(l + inset + (i + 1) * (w - 2 * inset) / n, bajo);
+  }
+  for (let i = 1; i <= n; i++) {
+    ctx.moveTo(l + i * w / n, ARO_Y);
+    ctx.lineTo(l + inset + (i - 1) * (w - 2 * inset) / n, bajo);
+  }
+  ctx.moveTo(l + inset, bajo); ctx.lineTo(r - inset, bajo);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#ff6b35';                                      // Aro
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(l, ARO_Y); ctx.lineTo(r, ARO_Y);
+  ctx.stroke();
+  ctx.fillStyle = '#d9480f';                                        // Bordes con física (donde rebota la pelota)
+  [l, r].forEach(px => { ctx.beginPath(); ctx.arc(px, ARO_Y, ARO_R, 0, Math.PI * 2); ctx.fill(); });
+}
+
+function dibujarTrayectoria(ctx, x0, y0, vx, vy) { // Puntitos de la trayectoria prevista (sin contar los rebotes)
+  const paso = 1 / 40;
+  for (let i = 2; i * paso <= TRAYECTORIA_SEG; i += 2) {
+    const t = i * paso;
+    const x = x0 + vx * t;
+    const y = y0 + vy * t + 0.5 * GRAVEDAD * t * t;
+    const f = 1 - (t / TRAYECTORIA_SEG);                            // 1 al inicio, 0 al final
+    ctx.fillStyle = `rgba(90, 80, 130, ${0.25 + 0.6 * f})`;
+    ctx.beginPath();
+    ctx.arc(x, y, 1.6 + 1.8 * f, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function dibujarPunteria(ctx, estado) {
+  const s = estado.mini3;
+  if (!s) return;
+
+  // Fondo pastel (amarillo mantequilla → durazno → verde menta)
+  const fondo = ctx.createLinearGradient(0, 0, 800, 450);
+  fondo.addColorStop(0, '#fff4c2');
+  fondo.addColorStop(0.5, '#ffe3d1');
+  fondo.addColorStop(1, '#e1f5d9');
+  ctx.fillStyle = fondo;
+  ctx.fillRect(0, 0, 800, 450);
+
+  // Cuadro blanco con sombra suave
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.18)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 3;
+  ctx.fillStyle = '#fff';
+  rectRedondeado(ctx, CANCHA.x, CANCHA.y, CANCHA.w, CANCHA.h, 14);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+
+  // Todo lo del juego se recorta al cuadro: lo que sale del cuadro "desaparece"
+  ctx.save();
+  rectRedondeado(ctx, CANCHA.x, CANCHA.y, CANCHA.w, CANCHA.h, 14);
+  ctx.clip();
+
+  // Textos del cuadro
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#b5651d';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('PUNTERÍA', CANCHA.x + 20, CANCHA.y + 36);
+  ctx.fillStyle = '#a58b78';
+  ctx.font = '12px sans-serif';
+  ctx.fillText('Mantén la pelota, desliza hacia abajo y suelta', CANCHA.x + 20, CANCHA.y + 56);
+
+  // Marca donde se agarra la pelota
+  ctx.fillStyle = 'rgba(255, 157, 77, 0.14)';
+  ctx.beginPath();
+  ctx.arc(ORIGEN.x, ORIGEN.y, RADIO + 8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Pelotas en el aire
+  s.bolas.forEach(b => {
+    const alfa = b.encestada ? Math.max(0, Math.min(1, 1 - (b.y - (ARO_Y + 35)) / 45)) : 1;
+    dibujarBola(ctx, b.x, b.y, b.rot, alfa, 1);
+  });
+
+  // Pelota lista / pelota que estás jalando
+  if (s.arrastre) {
+    const a = s.arrastre;
+    const bx = ORIGEN.x + a.dx, by = ORIGEN.y + a.dy;
+    if (MOSTRAR_TRAYECTORIA && a.len >= ARRASTRE_MIN)
+      dibujarTrayectoria(ctx, ORIGEN.x, ORIGEN.y, -a.dx * K_LANZAMIENTO, -a.dy * K_LANZAMIENTO);
+    ctx.strokeStyle = 'rgba(181, 86, 26, 0.35)';                    // Liga que se estira
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(ORIGEN.x, ORIGEN.y);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+    dibujarBola(ctx, bx, by, 0, 1, 1);
+  } else if (s.lista) {
+    dibujarBola(ctx, ORIGEN.x, ORIGEN.y, 0, 1, 1);
+  } else if (!s.completada) {                                       // Aparece la siguiente pelota creciendo
+    dibujarBola(ctx, ORIGEN.x, ORIGEN.y, 0, 1, Math.max(0.05, 1 - s.espera / ESPERA_BOLA));
+  }
+
+  // Aro y red (encima de las pelotas para que la pelota se vea "dentro" de la red)
+  dibujarAro(ctx, s.aro.x);
+
+  // Textos "+1" al encestar
+  s.destellos.forEach(d => {
+    ctx.globalAlpha = Math.max(0, 1 - d.t / 0.9);
+    ctx.fillStyle = '#2ea36b';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('¡+1!', d.x, d.y - d.t * 40);
+  });
+  ctx.globalAlpha = 1;
+
+  // Mensaje de victoria
+  if (s.completada) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.fillRect(CANCHA.x, CANCHA.y, CANCHA.w, CANCHA.h);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#b5651d';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText('¡Ganaste!', CANCHA.x + CANCHA.w / 2, 215);
+    ctx.font = '16px sans-serif';
+    ctx.fillText('Toca para jugar de nuevo', CANCHA.x + CANCHA.w / 2, 250);
+  }
+  ctx.restore();                                                    // Quita el recorte
+
+  // Contador (a la derecha)
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#a58b78';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('ENCESTADAS', 735, 190);
+  ctx.fillStyle = '#b5651d';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText(`${s.puntos}/${META}`, 735, 222);
+  for (let i = 0; i < META; i++) {                                  // Una pelotita por cada canasta
+    const px = 735 + (i - (META - 1) / 2) * 20;
+    ctx.beginPath();
+    ctx.arc(px, 246, 7, 0, Math.PI * 2);
+    ctx.fillStyle = i < s.puntos ? '#ff9d4d' : 'rgba(165, 139, 120, 0.25)';
+    ctx.fill();
+  }
+
+  // Personaje (a la izquierda)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.beginPath();
+  ctx.arc(65, 370, 48, 0, Math.PI * 2);
+  ctx.fill();
+  const img = imgsPersonaje[s.completada ? Math.floor(s.t / 0.2) % 4 : 0];
+  if (img.complete && img.naturalWidth > 0) {
+    const k = Math.min(100 / img.naturalWidth, 165 / img.naturalHeight);
+    const w = img.naturalWidth * k, h = img.naturalHeight * k;
+    ctx.drawImage(img, 65 - w / 2, 430 - h, w, h);
+  }
+}
+
+// ---------------------------------------------------------------------
 //  LISTA DE MINIJUEGOS
 // ---------------------------------------------------------------------
 const minijuegos = {
@@ -335,22 +881,109 @@ const minijuegos = {
     dibujar: dibujarSopa,
   },
 
-  mini2: {                                                          // Relleno: pendiente de hacer
-    actualizar() {},
-    dibujar(ctx) {
-      ctx.fillStyle = '#e76f51';
-      ctx.fillRect(0, 0, 800, 450);
-      titulo(ctx, 'Minijuego 2');
+  mini2: {
+    actualizar(estado, dt) {
+      if (!estado.mini2) estado.mini2 = crearPuzzle();              // Crea el rompecabezas la primera vez
+      const s = estado.mini2;
+      const arrastrada = s.arrastre ? s.arrastre.pieza : null;
+      s.piezas.forEach(q => {                                       // Desliza suavemente las piezas hacia su destino
+        if (q === arrastrada || !q.objetivo) return;
+        const k = Math.min(1, dt * 14);
+        q.x += (q.objetivo.x - q.x) * k;
+        q.y += (q.objetivo.y - q.y) * k;
+        if (Math.abs(q.objetivo.x - q.x) < 0.3 && Math.abs(q.objetivo.y - q.y) < 0.3) {
+          q.x = q.objetivo.x; q.y = q.objetivo.y; q.objetivo = null;
+        }
+      });
+      if (s.completada) s.t += dt;                                  // Anima al personaje al ganar
     },
+
+    puntero(estado, tipo, p) {                                      // Mouse o dedo: 'down' | 'move' | 'up' | 'cancel'
+      const s = estado.mini2;
+      if (!s) return;
+
+      if (s.completada) {                                           // Ya terminó: un toque reinicia
+        if (tipo === 'down') estado.mini2 = crearPuzzle();
+        return;
+      }
+
+      if (tipo === 'down') {                                        // Agarra la ficha que quede bajo el dedo
+        for (let i = s.piezas.length - 1; i >= 0; i--) {
+          const q = s.piezas[i];
+          if (q.colocada) continue;                                 // Las ya colocadas no se mueven
+          if (p.x >= q.x - 3 && p.x <= q.x + PW + 3 && p.y >= q.y - 3 && p.y <= q.y + PH + 3) {  // Cuerpo de la pieza + 3px de margen
+            s.piezas.splice(i, 1);                                  // La pasa al final de la lista (queda al frente)
+            s.piezas.push(q);
+            q.objetivo = null;                                      // Cancela cualquier deslizamiento
+            s.arrastre = { pieza: q, dx: p.x - q.x, dy: p.y - q.y };// Recuerda dónde la tomaste
+            break;
+          }
+        }
+      } else if (tipo === 'move' && s.arrastre) {                   // La ficha sigue al dedo
+        const a = s.arrastre;
+        a.pieza.x = Math.max(0, Math.min(800 - PW, p.x - a.dx));
+        a.pieza.y = Math.max(0, Math.min(450 - PH, p.y - a.dy));
+      } else if (tipo === 'up' && s.arrastre) {
+        soltarPieza(s, false);
+      } else if (tipo === 'cancel' && s.arrastre) {
+        soltarPieza(s, true);
+      }
+    },
+
+    dibujar: dibujarRompecabezas,
   },
 
-  mini3: {                                                          // Relleno: pendiente de hacer
-    actualizar() {},
-    dibujar(ctx) {
-      ctx.fillStyle = '#6a4c93';
-      ctx.fillRect(0, 0, 800, 450);
-      titulo(ctx, 'Minijuego 3');
+  mini3: {
+    actualizar(estado, dt) {
+      if (!estado.mini3) estado.mini3 = crearPunteria();            // Crea la partida la primera vez
+      const s = estado.mini3;
+
+      if (s.completada) { s.t += dt; return; }                      // Ganó: solo se anima el personaje
+
+      dt = Math.min(dt, 0.05);                                      // Evita saltos enormes si la pestaña se pausó
+      const pasos = Math.max(1, Math.ceil(dt / (1 / 120)));         // Divide el frame en pasos pequeños (física más precisa)
+      for (let i = 0; i < pasos && !s.completada; i++) pasoPunteria(s, dt / pasos);
+
+      if (!s.lista) {                                               // Cuenta atrás para la siguiente pelota
+        s.espera -= dt;
+        if (s.espera <= 0) s.lista = true;
+      }
+      s.destellos = s.destellos.filter(d => (d.t += dt) < 0.9);     // Los "+1" duran 0.9 s
     },
+
+    puntero(estado, tipo, p) {                                      // Mouse o dedo: 'down' | 'move' | 'up' | 'cancel'
+      const s = estado.mini3;
+      if (!s) return;
+
+      if (s.completada) {                                           // Ya ganó: un toque reinicia
+        if (tipo === 'down') estado.mini3 = crearPunteria();
+        return;
+      }
+
+      if (tipo === 'down') {                                        // Agarra la pelota si la tocas
+        if (s.lista && Math.hypot(p.x - ORIGEN.x, p.y - ORIGEN.y) <= RADIO + 20)
+          s.arrastre = limitarArrastre(p);
+      } else if (tipo === 'move' && s.arrastre) {                   // Jala la pelota
+        s.arrastre = limitarArrastre(p);
+      } else if (tipo === 'up' && s.arrastre) {                     // Suelta: lanza en dirección contraria al jalón
+        const a = s.arrastre;
+        s.arrastre = null;
+        if (a.len >= ARRASTRE_MIN) {
+          s.bolas.push({
+            x: ORIGEN.x, y: ORIGEN.y,                               // Sale desde su posición de reposo (como una resortera)
+            vx: -a.dx * K_LANZAMIENTO,                              // Dirección y potencia = jalón al revés
+            vy: -a.dy * K_LANZAMIENTO,
+            py: ORIGEN.y, rot: 0, t: 0, encestada: false,
+          });
+          s.lista = false;                                          // Hay que esperar la siguiente (son infinitas)
+          s.espera = ESPERA_BOLA;
+        }
+      } else if (tipo === 'cancel') {
+        s.arrastre = null;
+      }
+    },
+
+    dibujar: dibujarPunteria,
   },
 };
 
