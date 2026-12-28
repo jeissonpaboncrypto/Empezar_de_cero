@@ -1,3 +1,5 @@
+import { dibujarLlave, COLOR_LLAVE } from './sprites.js';   // Para mostrar la llave al completar
+
 // =====================================================================
 //  minijuegos.js  ·  Lógica y dibujo de los minijuegos
 //  Cada minijuego tiene: actualizar(), dibujar() y (opcional) puntero()
@@ -9,6 +11,15 @@
 const BOTON_X = { x: 750, y: 10, w: 40, h: 40 };   // Botón ✕ (esquina superior derecha, coords del canvas 800x450)
 
 let estadoRef = null;                              // Referencia al estado del juego (la guarda actualizarMini cada frame)
+
+function darLlave(estado, id) {                    // Al completar un minijuego se obtiene su llave
+  if (!estado.llaves) estado.llaves = {};
+  estado.llaves[id] = true;
+}
+
+function contarLlaves(estado) {                    // Cuántas llaves se tienen (0 a 3)
+  return Object.values(estado.llaves || {}).filter(Boolean).length;
+}
 
 function salirAlMapa(estado) {                     // Cierra el minijuego y vuelve al mapa
   estado.modo = 'mapa';
@@ -288,9 +299,12 @@ function dibujarSopa(ctx, estado) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#5b4b8a';
     ctx.font = 'bold 32px sans-serif';
-    ctx.fillText('¡Completado!', PANEL.x + PANEL.w / 2, 215);
-    ctx.font = '16px sans-serif';
-    ctx.fillText('Toca para jugar de nuevo', PANEL.x + PANEL.w / 2, 250);
+    dibujarLlave(ctx, PANEL.x + PANEL.w / 2, 150, 84, COLOR_LLAVE.mini1);   // La llave ganada
+    ctx.fillText('¡Completado!', PANEL.x + PANEL.w / 2, 225);
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText(`¡Llave conseguida! (${contarLlaves(estado)}/3)`, PANEL.x + PANEL.w / 2, 260);
+    ctx.font = '15px sans-serif';
+    ctx.fillText('Pulsa ✕ para volver al mapa', PANEL.x + PANEL.w / 2, 292);
   }
 }
 
@@ -501,7 +515,14 @@ function dibujarRompecabezas(ctx, estado) {
   ctx.fillText(s.completada ? '¡COMPLETADO!' : 'ROMPECABEZAS', 400, 38);
   ctx.fillStyle = '#6b7ba8';
   ctx.font = '13px sans-serif';
-  ctx.fillText(s.completada ? 'Toca para jugar de nuevo' : 'Arrastra las fichas al cuadro', 400, 424);
+  ctx.fillText(s.completada ? 'Pulsa ✕ para volver al mapa' : 'Arrastra las fichas al cuadro', 400, 424);
+
+  if (s.completada) {                                               // Llave ganada (a la derecha)
+    dibujarLlave(ctx, 758, 150, 56, COLOR_LLAVE.mini2);
+    ctx.fillStyle = '#4a5d8f';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('¡LLAVE!', 758, 182);
+  }
 
   // Contador (a la derecha)
   const puestas = s.piezas.filter(q => q.colocada).length;
@@ -811,9 +832,12 @@ function dibujarPunteria(ctx, estado) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#b5651d';
     ctx.font = 'bold 34px sans-serif';
-    ctx.fillText('¡Ganaste!', CANCHA.x + CANCHA.w / 2, 215);
-    ctx.font = '16px sans-serif';
-    ctx.fillText('Toca para jugar de nuevo', CANCHA.x + CANCHA.w / 2, 250);
+    dibujarLlave(ctx, CANCHA.x + CANCHA.w / 2, 150, 84, COLOR_LLAVE.mini3);  // La llave ganada
+    ctx.fillText('¡Ganaste!', CANCHA.x + CANCHA.w / 2, 225);
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText(`¡Llave conseguida! (${contarLlaves(estado)}/3)`, CANCHA.x + CANCHA.w / 2, 260);
+    ctx.font = '15px sans-serif';
+    ctx.fillText('Pulsa ✕ para volver al mapa', CANCHA.x + CANCHA.w / 2, 292);
   }
   ctx.restore();                                                    // Quita el recorte
 
@@ -853,17 +877,17 @@ const minijuegos = {
   mini1: {
     actualizar(estado, dt) {
       if (!estado.mini1) estado.mini1 = crearSopa();                // Crea la sopa la primera vez que entras
-      if (estado.mini1.completada) estado.mini1.t += dt;            // Anima al personaje al ganar
+      if (estado.mini1.completada) {
+        darLlave(estado, 'mini1');                                  // ¡Llave conseguida!
+        estado.mini1.t += dt;                                       // Anima al personaje al ganar
+      }
     },
 
     puntero(estado, tipo, p) {                                      // Recibe mouse y dedo: 'down' | 'move' | 'up' | 'cancel'
       const s = estado.mini1;
       if (!s) return;
 
-      if (s.completada) {                                           // Ya ganó: un toque reinicia
-        if (tipo === 'down') estado.mini1 = crearSopa();
-        return;
-      }
+      if (s.completada) return;                                     // Ya ganó: no se juega más
 
       if (tipo === 'down') {                                        // Empieza a seleccionar (solo dentro de la sopa)
         const celda = celdaEn(p, false);
@@ -895,17 +919,17 @@ const minijuegos = {
           q.x = q.objetivo.x; q.y = q.objetivo.y; q.objetivo = null;
         }
       });
-      if (s.completada) s.t += dt;                                  // Anima al personaje al ganar
+      if (s.completada) {
+        darLlave(estado, 'mini2');                                  // ¡Llave conseguida!
+        s.t += dt;                                                  // Anima al personaje al ganar
+      }
     },
 
     puntero(estado, tipo, p) {                                      // Mouse o dedo: 'down' | 'move' | 'up' | 'cancel'
       const s = estado.mini2;
       if (!s) return;
 
-      if (s.completada) {                                           // Ya terminó: un toque reinicia
-        if (tipo === 'down') estado.mini2 = crearPuzzle();
-        return;
-      }
+      if (s.completada) return;                                     // Ya terminó: no se juega más
 
       if (tipo === 'down') {                                        // Agarra la ficha que quede bajo el dedo
         for (let i = s.piezas.length - 1; i >= 0; i--) {
@@ -938,7 +962,11 @@ const minijuegos = {
       if (!estado.mini3) estado.mini3 = crearPunteria();            // Crea la partida la primera vez
       const s = estado.mini3;
 
-      if (s.completada) { s.t += dt; return; }                      // Ganó: solo se anima el personaje
+      if (s.completada) {                                           // Ganó: solo se anima el personaje
+        darLlave(estado, 'mini3');                                  // ¡Llave conseguida!
+        s.t += dt;
+        return;
+      }
 
       dt = Math.min(dt, 0.05);                                      // Evita saltos enormes si la pestaña se pausó
       const pasos = Math.max(1, Math.ceil(dt / (1 / 120)));         // Divide el frame en pasos pequeños (física más precisa)
@@ -955,10 +983,7 @@ const minijuegos = {
       const s = estado.mini3;
       if (!s) return;
 
-      if (s.completada) {                                           // Ya ganó: un toque reinicia
-        if (tipo === 'down') estado.mini3 = crearPunteria();
-        return;
-      }
+      if (s.completada) return;                                     // Ya ganó: no se juega más
 
       if (tipo === 'down') {                                        // Agarra la pelota si la tocas
         if (s.lista && Math.hypot(p.x - ORIGEN.x, p.y - ORIGEN.y) <= RADIO + 20)

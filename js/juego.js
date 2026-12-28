@@ -1,4 +1,14 @@
-import { actualizarMini } from './minijuegos.js';
+import { actualizarMini } from './minijuegos.js';      // Lógica de los 3 minijuegos
+import { crearJefes, actualizarJefes } from './jefes.js'; // Cofre + pelea contra los jefes
+
+// Pon true para empezar ya con las 3 llaves (sirve para probar el cofre y los jefes rápido).
+// Recuerda volver a ponerlo en false cuando termines de probar.
+const MODO_PRUEBA = false;
+
+function llavesIniciales() {                       // Las 3 llaves, una por minijuego
+  return { mini1: MODO_PRUEBA, mini2: MODO_PRUEBA, mini3: MODO_PRUEBA };
+}
+
 export const estado = {
   jugador: {
     x: 100, y: 200,
@@ -11,19 +21,30 @@ export const estado = {
 
   // Paredes invisibles: cada una es un rectángulo { x, y, w, h }
   paredes: [
-    { x: 0, y: 140, w: 1500,  h: 40 },    // Pared horizontal arriba
-    { x: 0, y: 280, w: 1500, h: 40  },    // Pared horizontal abajp
+    { x: 0, y: 300, w: 1500,  h: 40 },    // Pared horizontal de abajo
+    { x: 0, y: 150, w: 1500, h: 40  },    // Pared horizontal de arriba
   ],
 
-  modo: 'mapa',                  // 'mapa' o 'minijuego'
+  modo: 'mapa',                  // 'mapa' | 'minijuego' | 'jefes'
   minijuegoActual: null,         // Cuál minijuego está activo
-  puedeEntrar: true,             // Evita reentrar en bucle al salir de un portal
+  puedeEntrar: true,             // Evita reentrar en bucle al salir de un portal o del cofre
 
   portales: [                    // Los 3 cuadrados: id, posición y tamaño
-    { id: 'mini1', x: 200, y: 170,  w: 34, h: 34 },
-    { id: 'mini2', x: 380, y: 200, w: 34, h: 34 },
-    { id: 'mini3', x: 640, y: 250, w: 34, h: 34 },
+    { id: 'mini1', x: 120, y: 200,  w: 64, h: 64 },
+    { id: 'mini2', x: 380, y: 200, w: 64, h: 64 },
+    { id: 'mini3', x: 640, y: 200, w: 64, h: 64 },
   ],
+
+  // ----- Progreso del juego -----
+  llaves: llavesIniciales(),     // Cada minijuego completado da una llave
+  arma: false,                   // true cuando abres el cofre
+  cofre: { x: 728, y: 205, w: 56, h: 56, abierto: false },  // Cofre: muévelo con x e y
+  jefes: null,                   // Estado de la pelea (lo crea jefes.js)
+  aviso: null,                   // Mensaje temporal en pantalla: { texto, t }
+  avisoCofre: false,             // true cuando ya avisamos "ve al cofre"
+  reiniciar: false,              // jefes.js lo pone en true al ganar, para empezar de cero
+
+  mini1: null, mini2: null, mini3: null,   // Estado de cada minijuego (se crea al entrar)
 };
 
 const VELOCIDAD = 250;
@@ -49,15 +70,59 @@ function bloqueado(j, x, y) {
   return estado.paredes.some(p => chocan(hitbox(j, x, y), p));
 }
 
-export function actualizar(dt, teclas) {
+function contarLlaves() {                          // Cuántas llaves tienes (0 a 3)
+  return Object.values(estado.llaves).filter(Boolean).length;
+}
 
-   if (estado.modo === 'minijuego') {        // Si está en un minijuego, el mapa se pausa
+function reiniciarTodo() {                         // Empieza una partida nueva desde cero
+  estado.llaves = llavesIniciales();
+  estado.arma = false;
+  estado.cofre.abierto = false;
+  estado.jefes = null;
+  estado.aviso = null;
+  estado.avisoCofre = false;
+  estado.reiniciar = false;
+  estado.mini1 = estado.mini2 = estado.mini3 = null;
+  estado.modo = 'mapa';
+  estado.minijuegoActual = null;
+  estado.puedeEntrar = false;
+  Object.assign(estado.jugador, { x: 100, y: 200, direccion: 'derecha_', frame: 0, moviendo: false });
+}
+
+function usarCofre() {                             // El personaje toca el cofre
+  estado.puedeEntrar = false;
+  const n = contarLlaves();
+  if (n < 3) {                                     // Faltan llaves: solo muestra un aviso
+    estado.aviso = { texto: `El cofre está cerrado: necesitas las 3 llaves (${n}/3)`, t: 3 };
+    return;
+  }
+  estado.modo = 'jefes';                           // Con las 3 llaves: se abre y empieza la fase de jefes
+  estado.jefes = crearJefes(estado);
+}
+
+export function actualizar(dt, teclas) {
+  if (estado.reiniciar) reiniciarTodo();           // Pedido por jefes.js tras ganar
+
+  if (estado.modo === 'minijuego') {               // En un minijuego, el mapa se pausa
     actualizarMini(estado, dt, teclas);
     return;
   }
+  if (estado.modo === 'jefes') {                   // En la pelea, el mapa también se pausa
+    actualizarJefes(estado, dt, teclas);
+    return;
+  }
+
+  if (estado.aviso) {                              // Cuenta atrás del mensaje en pantalla
+    estado.aviso.t -= dt;
+    if (estado.aviso.t <= 0) estado.aviso = null;
+  }
+  if (!estado.avisoCofre && contarLlaves() === 3 && !estado.arma) {   // Al reunir las 3 llaves, avisa del cofre
+    estado.avisoCofre = true;
+    estado.aviso = { texto: '¡Tienes las 3 llaves! Ve al cofre', t: 4 };
+  }
+
   const j = estado.jugador;
   j.moviendo = false;
-
 
   // Calcula cuánto quiere moverse en cada eje
   let dx = 0, dy = 0;
@@ -84,14 +149,18 @@ export function actualizar(dt, teclas) {
     }
   }
 
-    // ¿El personaje toca algún portal?
-  const pies = { x: j.x + 12, y: j.y + 28, w: j.w - 24, h: j.h - 32 };  // Mismo hitbox de antes
-  const tocado = estado.portales.find(p => chocan(pies, p));
+  // ¿El personaje toca un portal (solo los que aún no dieron su llave) o el cofre?
+  const pies = hitbox(j, j.x, j.y);
+  const tocado = estado.portales.find(p => !estado.llaves[p.id] && chocan(pies, p));
+  const tocaCofre = chocan(pies, estado.cofre);
 
-  if (tocado && estado.puedeEntrar) {       // Toca un portal y está permitido entrar
-    estado.modo = 'minijuego';
-    estado.minijuegoActual = tocado.id;     // Guarda cuál es
+  if (estado.puedeEntrar) {
+    if (tocado) {                                  // Entra al minijuego
+      estado.modo = 'minijuego';
+      estado.minijuegoActual = tocado.id;
+    } else if (tocaCofre) {                        // Intenta abrir el cofre
+      usarCofre();
+    }
   }
-  if (!tocado) estado.puedeEntrar = true;   // Al alejarse de todos, vuelve a poder entrar
-
+  if (!tocado && !tocaCofre) estado.puedeEntrar = true;   // Al alejarse de todos, vuelve a poder entrar
 }
