@@ -9,7 +9,7 @@ const TEXTOS = {
     titulo: 'Indicaciones',
     texto: '1. Muévete con las flechas.\n2. Entra a los 3 portales y supera cada minijuego para ganar sus llaves.\n3. Con las 3 llaves, abre el cofre.\n4. Derrota a los dos jefes (mantén A o Espacio para disparar).',
   },
-  final:    { titulo: '', texto: 'A veces pueden existir miedos o inseguridades pero se que si nos comunicamos, y nos hacesmo sentir escuchados podremos derrotar cualquier cosa que nos queiera complicar el camino, te gustaria empzar una historia imperfecta pero increible de cero?' },
+  final:    { titulo: '', texto: 'A veces pueden existir miedos o inseguridades pero se que si nos comunicamos, y nos hacemos sentir escuchados podremos derrotar cualquier cosa que nos quiera complicar el camino, te gustaria empezar una historia imperfecta pero increible de cero?' },
   mensajeSi: { titulo: '', texto: 'Felicidades, ahora sois una pareja increible' },
   mensajeNo: { titulo: '', texto: 'Para este loco enamorado no existe el no, ya no tienes opcion, vuelve y di que si y se feliz' },
 };
