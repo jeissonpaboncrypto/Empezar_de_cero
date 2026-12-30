@@ -21,8 +21,8 @@ export const estado = {
 
   // Paredes invisibles: cada una es un rectángulo { x, y, w, h }
   paredes: [
-    { x: 0, y: 300, w: 1500,  h: 40 },    // Pared horizontal de abajo
-    { x: 0, y: 150, w: 1500, h: 40  },    // Pared horizontal de arriba
+    { x: 0, y: 270, w: 1500,  h: 40 },    // Pared horizontal de abajo
+    { x: 0, y: 130, w: 1500, h: 40  },    // Pared horizontal de arriba
   ],
 
   modo: 'mapa',                  // 'mapa' | 'minijuego' | 'jefes'
@@ -30,9 +30,9 @@ export const estado = {
   puedeEntrar: true,             // Evita reentrar en bucle al salir de un portal o del cofre
 
   portales: [                    // Los 3 cuadrados: id, posición y tamaño
-    { id: 'mini1', x: 120, y: 200,  w: 64, h: 64 },
-    { id: 'mini2', x: 380, y: 200, w: 64, h: 64 },
-    { id: 'mini3', x: 640, y: 200, w: 64, h: 64 },
+    { id: 'mini1', x: 300, y: 180,  w: 40, h: 40 },
+    { id: 'mini2', x: 450, y: 230, w: 40, h: 40 },
+    { id: 'mini3', x: 640, y: 210, w: 40, h: 40},
   ],
 
   // ----- Progreso del juego -----

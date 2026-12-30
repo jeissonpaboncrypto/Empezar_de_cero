@@ -1,6 +1,6 @@
 import { dibujarMini } from './minijuegos.js';         // Dibujo de los minijuegos
 import { dibujarJefes } from './jefes.js';             // Dibujo del cofre y la pelea
-import { dibujarJugador, dibujarLlave, dibujarCofre, dibujarArma, rectRedondeado, COLOR_LLAVE } from './sprites.js';
+import { dibujarJugador, dibujarLlave, dibujarCofre, dibujarArma, rectRedondeado, COLOR_LLAVE, fuente, escribir } from './sprites.js';
 
 const imgPortal = new Image();              // Una sola imagen para los 3 portales
 imgPortal.src = 'img/icono.jpg';
@@ -28,7 +28,7 @@ function dibujarHUD(estado) {              // Llaves y arma en la esquina superi
 function dibujarAviso(estado) {            // Mensaje temporal en la parte de abajo
   if (!estado.aviso) return;
   const texto = estado.aviso.texto;
-  ctx.font = 'bold 14px sans-serif';
+  ctx.font = fuente(10);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   const w = ctx.measureText(texto).width + 32;
@@ -36,8 +36,7 @@ function dibujarAviso(estado) {            // Mensaje temporal en la parte de ab
   ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
   rectRedondeado(ctx, (800 - w) / 2, 380, w, 36, 12);
   ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.fillText(texto, 400, 403);
+  escribir(ctx, texto, 400, 403, 'titulo');
   ctx.globalAlpha = 1;
 }
 

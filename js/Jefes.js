@@ -3,7 +3,7 @@
 //  Fases: 'cofre' (abres el cofre y recibes el arma) → 'pelea'
 //         → 'victoria' o 'derrota'
 // =====================================================================
-import { IMG, lista, dibujarJugador, dibujarCofre, dibujarArma, rectRedondeado } from './sprites.js';
+import { IMG, lista, dibujarJugador, dibujarCofre, dibujarArma, rectRedondeado, fuente, escribir } from './sprites.js';
 
 // ---------------------------------------------------------------------
 //  CONFIGURACIÓN (aquí ajustas la dificultad)
@@ -378,9 +378,8 @@ function dibujarHUD(ctx, s) {
   const bx = 260, by = 24, bw = 280, bh = 14;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText(`${c.nombre}  (${s.actual + 1}/${JEFES.length})`, bx + bw / 2, by - 5);
+  ctx.font = fuente(10);
+  escribir(ctx, `${c.nombre}  (${s.actual + 1}/${JEFES.length})`, bx + bw / 2, by - 6, 'titulo');
   ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
   rectRedondeado(ctx, bx, by, bw, bh, 7); ctx.fill();
   const f = Math.max(0, s.jefe.vida / c.vida);
@@ -392,18 +391,16 @@ function dibujarHUD(ctx, s) {
   }
 }
 
-function pantallaFinal(ctx, titulo, subtitulo, ayuda, color) {
+function pantallaFinal(ctx, titulo, subtitulo, ayuda) {
   ctx.fillStyle = 'rgba(10, 10, 30, 0.68)';
   ctx.fillRect(0, 0, W, H);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = color;
-  ctx.font = 'bold 44px sans-serif';
-  ctx.fillText(titulo, W / 2, 200);
-  ctx.fillStyle = '#fff';
-  ctx.font = '18px sans-serif';
-  ctx.fillText(subtitulo, W / 2, 238);
-  if (ayuda) { ctx.font = '15px sans-serif'; ctx.fillStyle = '#d7d9f5'; ctx.fillText(ayuda, W / 2, 278); }
+  ctx.font = fuente(28);
+  escribir(ctx, titulo, W / 2, 200, 'titulo');
+  ctx.font = fuente(12);
+  escribir(ctx, subtitulo, W / 2, 242, 'titulo');
+  if (ayuda) { ctx.font = fuente(10); escribir(ctx, ayuda, W / 2, 284, 'titulo'); }
 }
 
 function dibujarEscenaCofre(ctx, s) {
@@ -428,17 +425,14 @@ function dibujarEscenaCofre(ctx, s) {
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 34px sans-serif';
-  ctx.fillText(t < 0.5 ? 'El cofre...' : '¡COFRE ABIERTO!', cx, 66);
+  ctx.font = fuente(26);
+  escribir(ctx, t < 0.5 ? 'El cofre...' : '¡COFRE ABIERTO!', cx, 68, 'titulo');
   if (t > 1.6) {
-    ctx.font = '20px sans-serif';
-    ctx.fillText('Obtuviste un arma', cx, 100);
-    ctx.font = '15px sans-serif';
-    ctx.fillStyle = '#ffe9a8';
-    ctx.fillText('Prepárate: dos jefes te esperan', cx, 372);
-    ctx.fillStyle = '#d7d9f5';
-    ctx.fillText('Pulsa A / Espacio para continuar', cx, 400);
+    ctx.font = fuente(14);
+    escribir(ctx, 'Obtuviste un arma', cx, 104, 'titulo');
+    ctx.font = fuente(10);
+    escribir(ctx, 'Prepárate: dos jefes te esperan', cx, 372, 'titulo');
+    escribir(ctx, 'Pulsa A / Espacio para continuar', cx, 400, 'titulo');
   }
 }
 
@@ -476,15 +470,14 @@ export function dibujarJefes(ctx, estado) {
     if (s.ayuda > 0) {
       ctx.globalAlpha = Math.min(1, s.ayuda);
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#fff';
-      ctx.font = '13px sans-serif';
-      ctx.fillText('Muévete con las flechas · Mantén A / Espacio para disparar', W / 2, H - 22);
+      ctx.font = fuente(10);
+      escribir(ctx, 'Muévete con las flechas · Mantén A / Espacio para disparar', W / 2, H - 22, 'titulo');
       ctx.globalAlpha = 1;
     }
   } else if (s.fase === 'derrota') {
-    pantallaFinal(ctx, '¡Te derrotaron!', 'Los jefes fueron más fuertes esta vez', s.t > 1 ? 'Pulsa A / Espacio para reintentar' : '', '#ff6b6b');
+    pantallaFinal(ctx, '¡Te derrotaron!', 'Los jefes fueron más fuertes esta vez', s.t > 1 ? 'Pulsa A / Espacio para reintentar' : '');
   } else if (s.fase === 'victoria') {
-    pantallaFinal(ctx, '¡VICTORIA!', 'Derrotaste a los dos jefes', s.t > 1.5 ? 'Pulsa A / Espacio para volver a empezar' : '', '#ffd43b');
+    pantallaFinal(ctx, '¡VICTORIA!', 'Derrotaste a los dos jefes', s.t > 1.5 ? 'Pulsa A / Espacio para volver a empezar' : '');
   }
   ctx.restore();
 }

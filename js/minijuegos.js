@@ -1,4 +1,4 @@
-import { dibujarLlave, COLOR_LLAVE } from './sprites.js';   // Para mostrar la llave al completar
+import { dibujarLlave, COLOR_LLAVE, TEXTO, fuente, escribir } from './sprites.js';   // Para mostrar la llave al completar
 
 // =====================================================================
 //  minijuegos.js  ·  Lógica y dibujo de los minijuegos
@@ -8,6 +8,35 @@ import { dibujarLlave, COLOR_LLAVE } from './sprites.js';   // Para mostrar la l
 // ---------------------------------------------------------------------
 //  UTILIDADES COMUNES
 // ---------------------------------------------------------------------
+// ---------------------------------------------------------------------
+//  CARTELES QUE SALEN AL COMPLETAR CADA MINIJUEGO  (¡edita estos textos!)
+//  - "\n" en el texto hace un salto de línea.
+//  - Procura que el texto no pase de unas 6 líneas para que el cartel quepa.
+// ---------------------------------------------------------------------
+const CARTELES = {
+  mini1: {
+    titulo: 'Felicidades',
+    texto: 'Haz encotrado las palabras clave para formar una relacion.',
+    boton: 'OK',
+  },
+  mini2: {
+    titulo: 'Excelente',
+    texto: 'Haz armado una pieza muy valiosa del pasado que podrias tener en cuenta para vivir un presente loco pero ineteresante.',
+    boton: 'OK',
+  },
+  mini3: {
+    titulo: 'Impresionante',
+    texto: 'Siges teniendo muy buena punteria, asi como la que nesesitaste para flechar este corazon.',
+    boton: 'OK',
+  },
+};
+const RETRASO_CARTEL = 1.3;                        // Segundos que pasan desde que completas el minijuego hasta que sale el cartel
+const ANCHO_CARTEL = 440;                          // Ancho del cartel en píxeles
+
+let botonOk = null;                                // Zona del botón OK (solo existe mientras el cartel está visible)
+let hoverOk = false;                               // true si el mouse está encima del botón OK
+let accionPrev = false;                            // Para detectar el instante en que se pulsa A / Espacio
+
 const BOTON_X = { x: 750, y: 10, w: 40, h: 40 };   // Botón ✕ (esquina superior derecha, coords del canvas 800x450)
 
 let estadoRef = null;                              // Referencia al estado del juego (la guarda actualizarMini cada frame)
@@ -22,6 +51,8 @@ function contarLlaves(estado) {                    // Cuántas llaves se tienen 
 }
 
 function salirAlMapa(estado) {                     // Cierra el minijuego y vuelve al mapa
+  botonOk = null;
+  hoverOk = false;
   estado.modo = 'mapa';
   estado.minijuegoActual = null;
   estado.puedeEntrar = false;                      // Evita reentrar al instante al portal
@@ -239,8 +270,8 @@ function dibujarSopa(ctx, estado) {
   if (s.sel) capsula(ctx, s.sel.r0, s.sel.c0, s.sel.r1, s.sel.c1, '#7c83fd', 0.4);
 
   // Letras
-  ctx.fillStyle = '#3d3556';
-  ctx.font = 'bold 14px sans-serif';
+  ctx.fillStyle = TEXTO.oscuro;
+  ctx.font = fuente(12);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (let r = 0; r < N; r++)
@@ -250,21 +281,18 @@ function dibujarSopa(ctx, estado) {
   // Título y contador (a la derecha de la sopa)
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#5b4b8a';
-  ctx.font = 'bold 22px sans-serif';
-  ctx.fillText('SOPA DE LETRAS', 456, 44);
+  ctx.font = fuente(16);
+  escribir(ctx, 'SOPA DE LETRAS', 456, 44, 'titulo');
 
   const halladas = s.palabras.filter(p => p.encontrada).length;
-  ctx.fillStyle = '#7a6f9b';
-  ctx.font = '14px sans-serif';
-  ctx.fillText(`Encontradas: ${halladas} / ${s.palabras.length}`, 456, 68);
+  ctx.font = fuente(10);
+  escribir(ctx, `Encontradas: ${halladas} / ${s.palabras.length}`, 456, 68, 'oscuro');
 
   // Lista de palabras: la encontrada se subraya con su color
-  ctx.font = 'bold 17px sans-serif';
+  ctx.font = fuente(12);
   s.palabras.forEach((p, i) => {
     const y = 108 + i * 30;
-    ctx.fillStyle = p.encontrada ? '#9a96b3' : '#3d3556';
-    ctx.fillText(p.texto, 460, y);
+    escribir(ctx, p.texto, 460, y, p.encontrada ? 'suave' : 'oscuro');
     if (p.encontrada) {
       const w = ctx.measureText(p.texto).width;
       ctx.fillStyle = p.color;
@@ -273,9 +301,8 @@ function dibujarSopa(ctx, estado) {
   });
 
   // Ayuda
-  ctx.fillStyle = '#7a6f9b';
-  ctx.font = '13px sans-serif';
-  ctx.fillText('Mantén y desliza sobre las letras', 456, 436);
+  ctx.font = fuente(10);
+  escribir(ctx, 'Mantén y desliza sobre las letras', 456, 436, 'oscuro');
 
   // Personaje al costado
   ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';                      // Círculo suave detrás
@@ -297,14 +324,12 @@ function dibujarSopa(ctx, estado) {
     rectRedondeado(ctx, PANEL.x, PANEL.y, PANEL.w, PANEL.h, 12);
     ctx.fill();
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#5b4b8a';
-    ctx.font = 'bold 32px sans-serif';
     dibujarLlave(ctx, PANEL.x + PANEL.w / 2, 150, 84, COLOR_LLAVE.mini1);   // La llave ganada
-    ctx.fillText('¡Completado!', PANEL.x + PANEL.w / 2, 225);
-    ctx.font = 'bold 18px sans-serif';
-    ctx.fillText(`¡Llave conseguida! (${contarLlaves(estado)}/3)`, PANEL.x + PANEL.w / 2, 260);
-    ctx.font = '15px sans-serif';
-    ctx.fillText('Pulsa ✕ para volver al mapa', PANEL.x + PANEL.w / 2, 292);
+    ctx.font = fuente(24);
+    escribir(ctx, '¡Completado!', PANEL.x + PANEL.w / 2, 225, 'titulo');
+    ctx.font = fuente(12);
+    escribir(ctx, `¡Llave conseguida! (${contarLlaves(estado)}/3)`, PANEL.x + PANEL.w / 2, 260, 'oscuro');
+
   }
 }
 
@@ -445,8 +470,8 @@ function dibujarPieza(ctx, q, rec, elevada) {      // Dibuja una pieza con su fo
   } else {                                                          // Si la imagen no carga: color liso con el número
     ctx.fillStyle = '#ffd6e0';
     ctx.fillRect(q.x - TAB, q.y - TAB, PW + 2 * TAB, PH + 2 * TAB);
-    ctx.fillStyle = '#4a5d8f';
-    ctx.font = 'bold 16px sans-serif';
+    ctx.fillStyle = TEXTO.oscuro;
+    ctx.font = fuente(14);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(q.id + 1, q.x + PW / 2, q.y + PH / 2);
@@ -510,28 +535,23 @@ function dibujarRompecabezas(ctx, estado) {
   // Título y mensajes
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#4a5d8f';
-  ctx.font = 'bold 22px sans-serif';
-  ctx.fillText(s.completada ? '¡COMPLETADO!' : 'ROMPECABEZAS', 400, 38);
-  ctx.fillStyle = '#6b7ba8';
-  ctx.font = '13px sans-serif';
-  ctx.fillText(s.completada ? 'Pulsa ✕ para volver al mapa' : 'Arrastra las fichas al cuadro', 400, 424);
+  ctx.font = fuente(16);
+  escribir(ctx, s.completada ? '¡COMPLETADO!' : 'ROMPECABEZAS', 400, 38, 'titulo');
+  ctx.font = fuente(10);
+  escribir(ctx, s.completada ? '' : 'Arrastra las fichas al cuadro', 400, 424, 'oscuro');
 
   if (s.completada) {                                               // Llave ganada (a la derecha)
     dibujarLlave(ctx, 758, 150, 56, COLOR_LLAVE.mini2);
-    ctx.fillStyle = '#4a5d8f';
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText('¡LLAVE!', 758, 182);
+    ctx.font = fuente(10);
+    escribir(ctx, '¡LLAVE!', 758, 182, 'titulo');
   }
 
   // Contador (a la derecha)
   const puestas = s.piezas.filter(q => q.colocada).length;
-  ctx.fillStyle = '#6b7ba8';
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText('PIEZAS', 758, 205);
-  ctx.fillStyle = '#4a5d8f';
-  ctx.font = 'bold 24px sans-serif';
-  ctx.fillText(`${puestas}/${COLS * FILAS}`, 758, 236);
+  ctx.font = fuente(10);
+  escribir(ctx, 'PIEZAS', 758, 205, 'oscuro');
+  ctx.font = fuente(14);
+  escribir(ctx, `${puestas}/${COLS * FILAS}`, 758, 236, 'titulo');
 
   // Personaje (a la izquierda)
   ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
@@ -774,12 +794,10 @@ function dibujarPunteria(ctx, estado) {
   // Textos del cuadro
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#b5651d';
-  ctx.font = 'bold 20px sans-serif';
-  ctx.fillText('PUNTERÍA', CANCHA.x + 20, CANCHA.y + 36);
-  ctx.fillStyle = '#a58b78';
-  ctx.font = '12px sans-serif';
-  ctx.fillText('Mantén la pelota, desliza hacia abajo y suelta', CANCHA.x + 20, CANCHA.y + 56);
+  ctx.font = fuente(16);
+  escribir(ctx, 'PUNTERÍA', CANCHA.x + 20, CANCHA.y + 36, 'titulo');
+  ctx.font = fuente(10);
+  escribir(ctx, 'Mantén la pelota, desliza hacia abajo y suelta', CANCHA.x + 20, CANCHA.y + 58, 'oscuro');
 
   // Marca donde se agarra la pelota
   ctx.fillStyle = 'rgba(255, 157, 77, 0.14)';
@@ -818,10 +836,9 @@ function dibujarPunteria(ctx, estado) {
   // Textos "+1" al encestar
   s.destellos.forEach(d => {
     ctx.globalAlpha = Math.max(0, 1 - d.t / 0.9);
-    ctx.fillStyle = '#2ea36b';
-    ctx.font = 'bold 22px sans-serif';
+    ctx.font = fuente(16);
     ctx.textAlign = 'center';
-    ctx.fillText('¡+1!', d.x, d.y - d.t * 40);
+    escribir(ctx, '¡+1!', d.x, d.y - d.t * 40, 'titulo');
   });
   ctx.globalAlpha = 1;
 
@@ -830,25 +847,21 @@ function dibujarPunteria(ctx, estado) {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
     ctx.fillRect(CANCHA.x, CANCHA.y, CANCHA.w, CANCHA.h);
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#b5651d';
-    ctx.font = 'bold 34px sans-serif';
     dibujarLlave(ctx, CANCHA.x + CANCHA.w / 2, 150, 84, COLOR_LLAVE.mini3);  // La llave ganada
-    ctx.fillText('¡Ganaste!', CANCHA.x + CANCHA.w / 2, 225);
-    ctx.font = 'bold 18px sans-serif';
-    ctx.fillText(`¡Llave conseguida! (${contarLlaves(estado)}/3)`, CANCHA.x + CANCHA.w / 2, 260);
-    ctx.font = '15px sans-serif';
-    ctx.fillText('Pulsa ✕ para volver al mapa', CANCHA.x + CANCHA.w / 2, 292);
+    ctx.font = fuente(24);
+    escribir(ctx, '¡Ganaste!', CANCHA.x + CANCHA.w / 2, 225, 'titulo');
+    ctx.font = fuente(12);
+    escribir(ctx, `¡Llave conseguida! (${contarLlaves(estado)}/3)`, CANCHA.x + CANCHA.w / 2, 260, 'oscuro');
+
   }
   ctx.restore();                                                    // Quita el recorte
 
   // Contador (a la derecha)
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#a58b78';
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText('ENCESTADAS', 735, 190);
-  ctx.fillStyle = '#b5651d';
-  ctx.font = 'bold 24px sans-serif';
-  ctx.fillText(`${s.puntos}/${META}`, 735, 222);
+  ctx.font = fuente(10);
+  escribir(ctx, 'ENCESTADAS', 735, 190, 'oscuro');
+  ctx.font = fuente(16);
+  escribir(ctx, `${s.puntos}/${META}`, 735, 222, 'titulo');
   for (let i = 0; i < META; i++) {                                  // Una pelotita por cada canasta
     const px = 735 + (i - (META - 1) / 2) * 20;
     ctx.beginPath();
@@ -1015,11 +1028,104 @@ const minijuegos = {
 // ---------------------------------------------------------------------
 //  FUNCIONES QUE USAN juego.js Y render.js
 // ---------------------------------------------------------------------
+function envolverTexto(ctx, texto, maxAncho) {     // Parte un texto en líneas que quepan en el ancho dado
+  const lineas = [];
+  texto.split('\n').forEach(parrafo => {                            // "\n" = salto de línea manual
+    let linea = '';
+    parrafo.split(' ').forEach(palabra => {
+      const prueba = linea ? linea + ' ' + palabra : palabra;
+      if (ctx.measureText(prueba).width > maxAncho && linea) { lineas.push(linea); linea = palabra; }
+      else linea = prueba;
+    });
+    lineas.push(linea);
+  });
+  return lineas;
+}
+
+function dibujarCartel(ctx, estado) {              // Cartel informativo con botón OK (aparece al completar el minijuego)
+  botonOk = null;
+  const id = estado.minijuegoActual;
+  const s = estado[id];
+  if (!s || !s.completada || s.t < RETRASO_CARTEL) return;          // Aún no toca mostrarlo
+
+  const c = CARTELES[id];
+  const color = COLOR_LLAVE[id];
+  const prog = Math.min(1, (s.t - RETRASO_CARTEL) / 0.25);          // 0 → 1 durante la animación de entrada
+  const suave = 1 - Math.pow(1 - prog, 3);                          // Entra frenando suavemente
+
+  ctx.fillStyle = `rgba(40, 30, 70, ${0.5 * prog})`;                // Fondo oscuro que tapa el minijuego
+  ctx.fillRect(0, 0, 800, 450);
+
+  ctx.font = fuente(12);
+  const lineas = envolverTexto(ctx, c.texto, ANCHO_CARTEL - 64);
+  const alto = 132 + lineas.length * 22 + 14 + 46 + 26;            // El cartel crece según el texto
+  const x = (800 - ANCHO_CARTEL) / 2;
+  const y = Math.max(10, (450 - alto) / 2);
+  const mx = 400, my = y + alto / 2;
+
+  // Zona del botón OK (posición final, la usa el clic/toque)
+  botonOk = { x: 400 - 70, y: y + alto - 26 - 46, w: 140, h: 46 };
+
+  ctx.save();
+  ctx.globalAlpha = prog;
+  ctx.translate(mx, my);                                            // Crece desde el centro
+  ctx.scale(0.85 + 0.15 * suave, 0.85 + 0.15 * suave);
+  ctx.translate(-mx, -my);
+
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';                           // Tarjeta blanca con sombra y borde del color de la llave
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 6;
+  ctx.fillStyle = '#8a5000';
+  rectRedondeado(ctx, x, y, ANCHO_CARTEL, alto, 18);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  dibujarLlave(ctx, 400, y + 54, 60, color);                        // Llave ganada
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = fuente(14);
+  escribir(ctx, c.titulo, 400, y + 112, 'titulo');                  // Título
+
+  ctx.font = fuente(12);
+  lineas.forEach((l, i) => escribir(ctx, l, 400, y + 148 + i * 22, 'suave')); // Texto
+
+  const b = botonOk;                                                // Botón OK
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';                            // Sombra "3D" del botón
+  rectRedondeado(ctx, b.x, b.y + 4, b.w, b.h, 14);
+  ctx.fill();
+  ctx.fillStyle = TEXTO.oscuro;                                     // Botón morado (como el botón de inicio)
+  rectRedondeado(ctx, b.x, b.y, b.w, b.h, 14);
+  ctx.fill();
+  if (hoverOk) {                                                    // Se ilumina al pasar el mouse
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+    rectRedondeado(ctx, b.x, b.y, b.w, b.h, 14);
+    ctx.fill();
+  }
+  ctx.font = fuente(16);
+  ctx.textBaseline = 'middle';
+  escribir(ctx, c.boton, 400, b.y + b.h / 2 + 1, 'titulo');
+  ctx.restore();
+}
+
 export function actualizarMini(estado, dt, teclas) {
   estadoRef = estado;                                               // Guarda el estado para los eventos del mouse/dedo
+  const pulsa = !!teclas.accion && !accionPrev;                     // true solo en el instante en que se pulsa A / Espacio
+  accionPrev = !!teclas.accion;
+
   if (teclas.salir) {                                               // Esc o botón ✕ táctil
     salirAlMapa(estado);
     teclas.salir = false;
+    return;
+  }
+  const s = estado[estado.minijuegoActual];
+  if (pulsa && botonOk && s && s.completada && s.t >= RETRASO_CARTEL) {  // Con el cartel abierto, A / Espacio = OK
+    salirAlMapa(estado);
     return;
   }
   minijuegos[estado.minijuegoActual].actualizar(estado, dt, teclas);
@@ -1028,7 +1134,8 @@ export function actualizarMini(estado, dt, teclas) {
 export function dibujarMini(ctx, estado) {
   ctx.save();                                                       // Guarda la configuración del pincel
   minijuegos[estado.minijuegoActual].dibujar(ctx, estado);          // Dibuja el minijuego activo
-  dibujarBotonX(ctx);                                               // Botón ✕ encima de todo
+  dibujarBotonX(ctx);                                               // Botón ✕
+  dibujarCartel(ctx, estado);                                       // Cartel con botón OK (solo si ya completaste el minijuego)
   ctx.restore();                                                    // Restaura el pincel para el resto del juego
 }
 
@@ -1052,11 +1159,19 @@ document.addEventListener('pointerdown', e => {
   if (!canvas || e.target !== canvas) return;                       // Solo toques sobre el canvas
   if (!estadoRef || estadoRef.modo !== 'minijuego') return;         // Solo dentro de un minijuego
 
-  if (dentro(aCoordenadas(e), BOTON_X)) { salirAlMapa(estadoRef); return; }  // Botón ✕
+  const p = aCoordenadas(e);
+  if (botonOk) {                                                    // Con el cartel abierto solo cuenta el botón OK
+    if (dentro(p, botonOk)) salirAlMapa(estadoRef);
+    return;
+  }
+  if (dentro(p, BOTON_X)) { salirAlMapa(estadoRef); return; }       // Botón ✕
 
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}       // Sigue el dedo aunque se salga del canvas
   enviarPuntero('down', e);
 });
-document.addEventListener('pointermove',   e => enviarPuntero('move', e));
+document.addEventListener('pointermove', e => {
+  if (botonOk && estadoRef && estadoRef.modo === 'minijuego') hoverOk = dentro(aCoordenadas(e), botonOk);  // Brillo al pasar el mouse
+  enviarPuntero('move', e);
+});
 document.addEventListener('pointerup',     e => enviarPuntero('up', e));
 document.addEventListener('pointercancel', e => enviarPuntero('cancel', e));

@@ -10,8 +10,8 @@
 //  hecho por código, así el juego funciona aunque aún no tengas el arte.
 // ---------------------------------------------------------------------
 const RUTAS = {
-  jefe1: 'img/dragon.png',            // Imagen del primer jefe
-  jefe2: 'img/dinosaurio.png',            // Imagen del segundo jefe
+  jefe1: 'img/jefe1.png',            // Imagen del primer jefe
+  jefe2: 'img/jefe2.png',            // Imagen del segundo jefe
   cofre: null,                       // Ejemplo: 'img/cofre.png' (cofre cerrado)
   cofreAbierto: null,                // Ejemplo: 'img/cofre_abierto.png'
   llave: null,                       // Ejemplo: 'img/llave.png' (se usa igual para las 3 llaves)
@@ -51,6 +51,44 @@ export function dibujarJugador(ctx, x, y, w, h, direccion, frame) {
     ctx.fillStyle = 'dodgerblue';                  // Cuadro azul de respaldo si la imagen falla
     ctx.fillRect(x, y, w, h);
   }
+}
+
+// ---------------------------------------------------------------------
+//  TEXTO DEL JUEGO  (fuente y colores de TODOS los textos dibujados en el canvas)
+//  Para cambiar la letra o el color de todo el juego, edita solo este bloque.
+//  (Los textos HTML —título y botón de inicio— se cambian en css/estilos.css.)
+// ---------------------------------------------------------------------
+export const TEXTO = {
+  fuente: '"Press Start 2P", monospace',  // la misma letra del título
+  color: '#ffd000',                        // amarillo del título
+  sombra: '#4e06a0',                       // sombra morada del título
+  oscuro: '#4e06a0',                       // texto pequeño sobre fondo claro
+  suave: '#ffffff',                        // texto apagado
+};
+
+export const fuente = px => `${px}px ${TEXTO.fuente}`;   // Ej: ctx.font = fuente(16)
+
+if (typeof document !== 'undefined' && document.fonts && document.fonts.load) {
+  document.fonts.load(fuente(16)).catch(() => {});       // Asegura que la fuente esté lista para el canvas
+}
+
+// Escribe un texto con el estilo del juego.
+//   tipo 'titulo' → letras amarillas con sombra morada (como el título)
+//   tipo 'oscuro' → letras moradas, sin sombra (para fondos claros)
+//   tipo 'suave'  → letras moradas apagadas
+export function escribir(ctx, texto, x, y, tipo = 'titulo') {
+  ctx.save();
+  if (tipo === 'titulo') {
+    const px = parseInt(ctx.font, 10) || 16;
+    ctx.fillStyle = TEXTO.color;
+    ctx.shadowColor = TEXTO.sombra;
+    ctx.shadowBlur = 0;                                  // Sombra dura, igual que text-shadow del título
+    ctx.shadowOffsetX = ctx.shadowOffsetY = Math.max(2, Math.round(px / 8));
+  } else {
+    ctx.fillStyle = tipo === 'suave' ? TEXTO.suave : TEXTO.oscuro;
+  }
+  ctx.fillText(texto, x, y);
+  ctx.restore();
 }
 
 // ---------------------------------------------------------------------
@@ -170,3 +208,4 @@ export function dibujarArma(ctx, x, y, tam) {
   ctx.beginPath(); ctx.arc(15, -1.5, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.restore();
 }
+
