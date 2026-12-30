@@ -9,8 +9,7 @@ import { IMG, lista, dibujarJugador, dibujarCofre, dibujarArma, rectRedondeado, 
 //  CONFIGURACIÓN (aquí ajustas la dificultad)
 // ---------------------------------------------------------------------
 const W = 800, H = 450;                            // Tamaño del canvas
-
-const JUGADOR = {
+const JUGADOR = { 
   vel: 230,                                        // Velocidad de movimiento (píxeles/segundo)
   vidas: 5,                                        // Corazones
   invulnerable: 1.3,                               // Segundos sin recibir daño después de un golpe

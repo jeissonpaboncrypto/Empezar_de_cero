@@ -1075,7 +1075,7 @@ function dibujarCartel(ctx, estado) {              // Cartel informativo con bot
   ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';                           // Tarjeta blanca con sombra y borde del color de la llave
   ctx.shadowBlur = 22;
   ctx.shadowOffsetY = 6;
-  ctx.fillStyle = '#8a5000';
+  ctx.fillStyle = '#874f00';
   rectRedondeado(ctx, x, y, ANCHO_CARTEL, alto, 18);
   ctx.fill();
   ctx.shadowColor = 'transparent';
