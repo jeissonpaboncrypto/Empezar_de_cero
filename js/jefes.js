@@ -5,6 +5,25 @@
 // =====================================================================
 import { IMG, lista, dibujarJugador, dibujarCofre, dibujarArma, rectRedondeado, fuente, escribir } from './sprites.js';
 import { mostrarFinal } from './cuadros.js';
+import { sonar } from './sonido.js';
+
+const BOTON_CONTINUAR = { x: 300, y: 398, w: 200, h: 40 };  // Botón de la escena del cofre
+let escena = null;                                 // Escena del cofre en curso (para saber si se hizo clic)
+
+document.addEventListener('pointerdown', e => {    // Clic o toque en "Continuar"
+  if (!escena || escena.fase !== 'cofre' || escena.t <= 1.8 || e.target.id !== 'lienzo') return;
+  const r = e.target.getBoundingClientRect();      // Pasa de la pantalla a coordenadas del canvas
+  const x = (e.clientX - r.left) * (800 / r.width);
+  const y = (e.clientY - r.top) * (450 / r.height);
+  const b = BOTON_CONTINUAR;
+  if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) empezarPelea(escena);
+});
+
+function empezarPelea(s) {
+  sonar('boton');
+  s.fase = 'pelea';
+  s.t = 0;
+}
 
 // ---------------------------------------------------------------------
 //  CONFIGURACIÓN (aquí ajustas la dificultad)
@@ -12,7 +31,7 @@ import { mostrarFinal } from './cuadros.js';
 const W = 800, H = 450;                            // Tamaño del canvas
 const JUGADOR = { 
   vel: 230,                                        // Velocidad de movimiento (píxeles/segundo)
-  vidas: 5,                                        // Corazones
+  vidas: 7,                                        // Corazones
   invulnerable: 1.3,                               // Segundos sin recibir daño después de un golpe
   xMax: 520,                                       // Hasta dónde puede avanzar a la derecha (para no pasar a los jefes)
   yMin: 40,                                        // Hasta dónde puede subir (deja espacio al HUD)
@@ -161,9 +180,10 @@ export function actualizarJefes(estado, dt, teclas) {
     return;
   }
 
-  // --- Escena del cofre: tras unos segundos (o al pulsar A) empieza la pelea ---
+  // --- Escena del cofre: espera a que pulses "Continuar" (o A / Espacio) ---
   if (s.fase === 'cofre') {
-    if (s.t > 4 || (s.t > 1.8 && pulsa)) { s.fase = 'pelea'; s.t = 0; }
+    escena = s;
+    if (s.t > 1.8 && pulsa) empezarPelea(s);
     return;
   }
   // --- Pantallas finales ---
@@ -430,11 +450,21 @@ function dibujarEscenaCofre(ctx, s) {
   ctx.font = fuente(26);
   escribir(ctx, t < 0.5 ? 'El cofre...' : '¡COFRE ABIERTO!', cx, 68, 'titulo');
   if (t > 1.6) {
-    ctx.font = fuente(20);
-    escribir(ctx, 'Obtuviste un arma, \n tu arma se llama comunicacion', cx, 104, 'titulo');
-    ctx.font = fuente(20);
-    escribir(ctx, 'Prepárate: dos jefes te esperan, \n el jefe miedo y el jefe inseguridad', cx, 372, 'titulo');
-    escribir(ctx, 'Pulsa A / Espacio para continuar', cx, 400, 'titulo');
+    ctx.font = fuente(14);
+    escribir(ctx, 'Obtuviste un arma, tu arma se llama comunicacion', cx, 104, 'titulo');
+    escribir(ctx, 'Prepárate: dos jefes te esperan,', cx, 352, 'titulo');
+    escribir(ctx, 'el jefe miedo y el jefe inseguridad', cx, 376, 'titulo');
+
+    const b = BOTON_CONTINUAR;                                       // Botón "Continuar"
+    ctx.fillStyle = '#3d2a6b';
+    rectRedondeado(ctx, b.x, b.y, b.w, b.h, 14);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd000';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.font = fuente(14);
+    ctx.textBaseline = 'middle';
+    escribir(ctx, 'Continuar', cx, b.y + b.h / 2 + 1, 'titulo');
   }
 }
 
