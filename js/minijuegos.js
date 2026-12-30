@@ -1,4 +1,8 @@
 import { dibujarLlave, COLOR_LLAVE, TEXTO, fuente, escribir } from './sprites.js';   // Para mostrar la llave al completar
+import { sonar } from './sonido.js';
+
+const imgFondo = new Image();                      // Madera que sale detrás del cartel con botón OK
+imgFondo.src = 'img/fondo.png';
 
 // =====================================================================
 //  minijuegos.js  ·  Lógica y dibujo de los minijuegos
@@ -21,7 +25,7 @@ const CARTELES = {
   },
   mini2: {
     titulo: 'Excelente',
-    texto: 'Haz armado una pieza muy valiosa del pasado que podrias tener en cuenta para vivir un presente loco pero ineteresante.',
+    texto: 'Haz armado una pieza muy valiosa del pasado que podrias tener en cuenta para vivir un presente loco pero interesante.',
     boton: 'OK',
   },
   mini3: {
@@ -51,6 +55,7 @@ function contarLlaves(estado) {                    // Cuántas llaves se tienen 
 }
 
 function salirAlMapa(estado) {                     // Cierra el minijuego y vuelve al mapa
+  sonar('boton');                                  // Suena con OK, ✕ y Esc
   botonOk = null;
   hoverOk = false;
   estado.modo = 'mapa';
@@ -1053,8 +1058,15 @@ function dibujarCartel(ctx, estado) {              // Cartel informativo con bot
   const prog = Math.min(1, (s.t - RETRASO_CARTEL) / 0.25);          // 0 → 1 durante la animación de entrada
   const suave = 1 - Math.pow(1 - prog, 3);                          // Entra frenando suavemente
 
-  ctx.fillStyle = `rgba(40, 30, 70, ${0.5 * prog})`;                // Fondo oscuro que tapa el minijuego
-  ctx.fillRect(0, 0, 800, 450);
+  ctx.save();
+  ctx.globalAlpha = prog;                                           // El fondo aparece poco a poco
+  if (imgFondo.complete && imgFondo.naturalWidth > 0) {
+    ctx.drawImage(imgFondo, 0, 0, 800, 450);                        // Fondo de madera (tapa el minijuego)
+  } else {
+    ctx.fillStyle = '#5a3200';                                      // Respaldo si la imagen no carga
+    ctx.fillRect(0, 0, 800, 450);
+  }
+  ctx.restore();
 
   ctx.font = fuente(12);
   const lineas = envolverTexto(ctx, c.texto, ANCHO_CARTEL - 64);

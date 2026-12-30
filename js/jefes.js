@@ -4,6 +4,7 @@
 //         → 'victoria' o 'derrota'
 // =====================================================================
 import { IMG, lista, dibujarJugador, dibujarCofre, dibujarArma, rectRedondeado, fuente, escribir } from './sprites.js';
+import { mostrarFinal } from './cuadros.js';
 
 // ---------------------------------------------------------------------
 //  CONFIGURACIÓN (aquí ajustas la dificultad)
@@ -148,6 +149,12 @@ export function actualizarJefes(estado, dt, teclas) {
     return c.t < c.dur;
   });
 
+  if (s.fase === 'victoria') {                     // Ganaste: tras la explosión sale el cuadro final
+    teclas.salir = false;                          // Ya no se puede salir: el juego acaba con "SI"
+    if (s.t > 1.5 && !s.cuadroFinal) { s.cuadroFinal = true; mostrarFinal(); }
+    return;
+  }
+
   if (teclas.salir) {                              // Esc / botón ✕: vuelve al mapa
     teclas.salir = false;
     salirAlMapa(estado);
@@ -162,10 +169,6 @@ export function actualizarJefes(estado, dt, teclas) {
   // --- Pantallas finales ---
   if (s.fase === 'derrota') {                      // A / Espacio: reintentar
     if (s.t > 1 && pulsa) estado.jefes = crearJefes(estado);
-    return;
-  }
-  if (s.fase === 'victoria') {                     // A / Espacio: empezar todo de nuevo
-    if (s.t > 1.5 && pulsa) estado.reiniciar = true;
     return;
   }
 
@@ -427,10 +430,10 @@ function dibujarEscenaCofre(ctx, s) {
   ctx.font = fuente(26);
   escribir(ctx, t < 0.5 ? 'El cofre...' : '¡COFRE ABIERTO!', cx, 68, 'titulo');
   if (t > 1.6) {
-    ctx.font = fuente(14);
-    escribir(ctx, 'Obtuviste un arma', cx, 104, 'titulo');
-    ctx.font = fuente(10);
-    escribir(ctx, 'Prepárate: dos jefes te esperan', cx, 372, 'titulo');
+    ctx.font = fuente(20);
+    escribir(ctx, 'Obtuviste un arma, \n tu arma se llama comunicacion', cx, 104, 'titulo');
+    ctx.font = fuente(20);
+    escribir(ctx, 'Prepárate: dos jefes te esperan, \n el jefe miedo y el jefe inseguridad', cx, 372, 'titulo');
     escribir(ctx, 'Pulsa A / Espacio para continuar', cx, 400, 'titulo');
   }
 }
@@ -476,7 +479,7 @@ export function dibujarJefes(ctx, estado) {
   } else if (s.fase === 'derrota') {
     pantallaFinal(ctx, '¡Te derrotaron!', 'Los jefes fueron más fuertes esta vez', s.t > 1 ? 'Pulsa A / Espacio para reintentar' : '');
   } else if (s.fase === 'victoria') {
-    pantallaFinal(ctx, '¡VICTORIA!', 'Derrotaste a los dos jefes', s.t > 1.5 ? 'Pulsa A / Espacio para volver a empezar' : '');
+    pantallaFinal(ctx, '¡VICTORIA!', 'Derrotaste a los dos jefes', '');
   }
   ctx.restore();
 }

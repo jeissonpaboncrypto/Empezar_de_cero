@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- Hace que se vea bien en celulares -->
   <title>Empezar de cero</title> <!-- Texto que aparece en la pestaña del navegador -->
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"> <!-- Carga la fuente pixelada desde Google Fonts -->
+  <link rel="preload" as="image" href="img/fondo.png"> <!-- Carga el fondo de madera por adelantado -->
   <link rel="stylesheet" href="css/estilos.css"> <!-- Conecta el archivo de estilos (colores, tamaños, posiciones) -->
 </head>
 <body> <!-- Todo lo que se ve en pantalla -->
@@ -15,6 +16,12 @@
     <div id="pantalla-inicio"> <!-- Menú inicial -->
       <h1>Una nueva aventura</h1> <!-- Título -->
       <button id="btn-iniciar">Iniciar juego</button> <!-- Botón de iniciar -->
+    </div>
+
+    <div id="cuadro" class="oculta"> <!-- Cuadros de inicio y final (los llena cuadros.js) -->
+      <h2 id="cuadro-titulo"></h2>
+      <p id="cuadro-texto"></p>
+      <div id="cuadro-botones"></div>
     </div>
   </div> <!-- Aquí termina #juego: los controles van AFUERA -->
 

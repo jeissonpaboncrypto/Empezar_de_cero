@@ -10,13 +10,13 @@
 //  hecho por código, así el juego funciona aunque aún no tengas el arte.
 // ---------------------------------------------------------------------
 const RUTAS = {
-  jefe1: 'img/jefe1.png',            // Imagen del primer jefe
-  jefe2: 'img/jefe2.png',            // Imagen del segundo jefe
+  jefe1: 'img/dinosaurio.png',            // Imagen del primer jefe
+  jefe2: 'img/dragon.png',            // Imagen del segundo jefe
   cofre: null,                       // Ejemplo: 'img/cofre.png' (cofre cerrado)
   cofreAbierto: null,                // Ejemplo: 'img/cofre_abierto.png'
   llave: null,                       // Ejemplo: 'img/llave.png' (se usa igual para las 3 llaves)
   arma: null,                        // Ejemplo: 'img/arma.png' (apuntando hacia la derecha)
-  fondoJefes: null,                  // Ejemplo: 'img/fondo_jefes.jpg' (800x450)
+  fondoJefes: 'img/fondojefes.png' ,                  // Ejemplo: 'img/fondo_jefes.jpg' (800x450)
 };
 
 export function cargarImagen(ruta) {               // Crea una imagen; si la ruta es null, queda vacía

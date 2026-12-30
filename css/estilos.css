@@ -177,3 +177,42 @@ canvas.oculto {
     background: #111;                         /* Fondo que tapa el juego */
   }
 }
+
+/* ================= CUADROS DE INICIO Y FINAL ================= */
+#cuadro {
+  position: absolute;                         /* Encima del canvas */
+  inset: 0;                                   /* Cubre todo el juego */
+  display: flex;
+  flex-direction: column;                     /* Título, texto y botones en columna */
+  align-items: center;
+  justify-content: center;
+  gap: 3cqw;
+  padding: 4cqw 8cqw;
+  box-sizing: border-box;
+  text-align: center;
+  color: #fff;
+  text-shadow: 2px 2px 0 #2a1200;             /* Sombra para que se lea sobre la madera */
+  background: url('../img/fondo.png') center / cover no-repeat;
+}
+
+#cuadro.oculta { display: none; }
+
+#cuadro h2 { margin: 0; font-size: 3.5cqw; color: #ffd000; }
+#cuadro h2:empty { display: none; }
+#cuadro p { margin: 0; font-size: 1.8cqw; line-height: 1.9; white-space: pre-line; }
+#cuadro-botones { display: flex; gap: 4cqw; }
+
+.btn-cuadro {
+  font-family: inherit;
+  font-size: 2.2cqw;
+  padding: 2cqw 4cqw;
+  color: #fff;
+  background: #3d2a6b;
+  border: 3px solid #ffd000;
+  border-radius: 14px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.btn-cuadro:hover { filter: brightness(1.25); }
+.btn-cuadro:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
